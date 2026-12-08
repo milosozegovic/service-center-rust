@@ -1,0 +1,94 @@
+<div *transloco="let t; prefix: 'clients'" class="mx-auto flex max-w-7xl flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="m-0 text-2xl font-semibold">{{ t('title') }}</h1>
+    @if (auth.can('clients.create')) {
+      <a pButton routerLink="new">
+        <i class="pi pi-plus"></i>
+        {{ t('new') }}
+      </a>
+    }
+  </div>
+
+  <div
+    class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-3 sm:p-4 dark:bg-surface-900"
+  >
+    <p-iconfield class="w-full sm:max-w-lg">
+      <p-inputicon class="pi pi-search" />
+      <input
+        pInputText
+        type="search"
+        fluid
+        [formControl]="searchControl"
+        [placeholder]="t('search')"
+        [attr.aria-label]="t('search')"
+      />
+    </p-iconfield>
+
+    <p-table
+      [value]="result()?.data ?? []"
+      [lazy]="true"
+      [lazyLoadOnInit]="false"
+      [rowHover]="true"
+      [showGridlines]="true"
+      [loading]="clients.isLoading()"
+      [paginator]="(result()?.meta?.total ?? 0) > rows"
+      [rows]="rows"
+      [totalRecords]="result()?.meta?.total ?? 0"
+      [first]="(page() - 1) * rows"
+      [sortField]="sort().replace('-', '')"
+      [sortOrder]="sort().startsWith('-') ? -1 : 1"
+      (onLazyLoad)="load($event)"
+    >
+      <ng-template #header>
+        <tr>
+          <th pSortableColumn="name">{{ t('columns.name') }} <p-sort-icon field="name" /></th>
+          <th>{{ t('columns.phone') }}</th>
+          <th class="hidden md:table-cell">{{ t('columns.email') }}</th>
+          <th class="hidden sm:table-cell" pSortableColumn="city">
+            {{ t('columns.city') }} <p-sort-icon field="city" />
+          </th>
+          <th class="hidden lg:table-cell" pSortableColumn="created_at">
+            {{ t('columns.createdAt') }} <p-sort-icon field="created_at" />
+          </th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-client>
+        <tr class="p-selectable-row cursor-pointer" (click)="open(client.id)">
+          <td>
+            <a
+              class="flex items-center gap-2 font-medium"
+              [routerLink]="[client.id]"
+              (click)="$event.stopPropagation()"
+            >
+              <i
+                class="text-muted-color"
+                [class]="client.type === 'company' ? 'pi pi-building' : 'pi pi-user'"
+                [attr.title]="t('types.' + client.type)"
+              ></i>
+              {{ client.name }}
+            </a>
+          </td>
+          <td class="whitespace-nowrap">{{ client.phone }}</td>
+          <td class="hidden md:table-cell">{{ client.email }}</td>
+          <td class="hidden sm:table-cell">{{ client.city }}</td>
+          <td class="hidden whitespace-nowrap lg:table-cell">
+            {{ client.created_at | date: 'mediumDate' }}
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="5" class="text-muted-color">
+            @if (!clients.isLoading()) {
+              {{ search() ? t('emptySearch') : t('empty') }}
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    @if (result(); as result) {
+      <p class="m-0 text-sm text-muted-color">{{ t('total', { count: result.meta.total }) }}</p>
+    }
+  </div>
+</div>

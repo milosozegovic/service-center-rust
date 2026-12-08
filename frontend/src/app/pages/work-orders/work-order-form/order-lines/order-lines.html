@@ -1,0 +1,192 @@
+<section
+  *transloco="let t; prefix: 'workOrders.lines'"
+  class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0 text-lg font-semibold">{{ t('title') }}</h2>
+    @if (canEdit()) {
+      <div class="flex flex-wrap gap-2">
+        <button pButton type="button" outlined severity="secondary" (click)="add('part')">
+          <i class="pi pi-box"></i>
+          {{ t('addPart') }}
+        </button>
+        <button pButton type="button" outlined severity="secondary" (click)="add('labor')">
+          <i class="pi pi-wrench"></i>
+          {{ t('addLabor') }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <p-table [value]="lines()" [showGridlines]="true">
+    <ng-template #header>
+      <tr>
+        <th>{{ t('columns.description') }}</th>
+        <th class="text-right">{{ t('columns.quantity') }}</th>
+        <th class="hidden text-right sm:table-cell">{{ t('columns.price') }}</th>
+        <th class="text-right">{{ t('columns.amount') }}</th>
+        @if (canEdit()) {
+          <th class="w-0 px-1!">
+            <span class="sr-only">{{ t('columns.actions') }}</span>
+          </th>
+        }
+      </tr>
+    </ng-template>
+    <ng-template #body let-line>
+      <tr>
+        <td>
+          @if (line.item; as item) {
+            @if (auth.can('inventory.view')) {
+              <a class="font-medium" [routerLink]="['/inventory/items', item.id]">{{
+                item.name
+              }}</a>
+            } @else {
+              <span class="font-medium">{{ item.name }}</span>
+            }
+            @if (item.part_number) {
+              <span class="block font-mono text-sm text-muted-color">{{ item.part_number }}</span>
+            }
+          } @else {
+            <span class="whitespace-pre-line">{{ line.description }}</span>
+          }
+          @if (line.ordered_at) {
+            <span class="mt-1 flex flex-wrap gap-1">
+              @if (line.arrived_at) {
+                <p-tag severity="success" icon="pi pi-check" [value]="t('arrived')" />
+              } @else if (overdue(line)) {
+                <p-tag
+                  severity="danger"
+                  [value]="t('expected', { date: (line.expected_on | date: 'shortDate') })"
+                />
+              } @else {
+                <p-tag
+                  severity="warn"
+                  [value]="
+                    line.expected_on
+                      ? t('expected', { date: (line.expected_on | date: 'shortDate') })
+                      : t('ordered')
+                  "
+                />
+              }
+            </span>
+          }
+        </td>
+        <td class="text-right whitespace-nowrap">
+          {{ line.quantity | number: '1.0-3' }}
+          @if (line.item) {
+            <span class="text-muted-color">{{ line.item.unit | label }}</span>
+          }
+        </td>
+        <td class="hidden text-right whitespace-nowrap sm:table-cell">
+          {{ line.unit_price_gross | currency }}
+        </td>
+        <td class="text-right whitespace-nowrap">{{ line.total_gross | currency }}</td>
+        @if (canEdit()) {
+          <td class="px-1!">
+            <div class="flex flex-col items-end sm:flex-row sm:justify-end">
+              <button
+                pButton
+                type="button"
+                iconOnly
+                text
+                rounded
+                size="small"
+                severity="secondary"
+                [disabled]="busy()"
+                [attr.aria-label]="t('edit')"
+                (click)="edit(line)"
+              >
+                <i class="pi pi-pencil"></i>
+              </button>
+              <button
+                pButton
+                type="button"
+                iconOnly
+                text
+                rounded
+                size="small"
+                severity="secondary"
+                [disabled]="busy()"
+                [attr.aria-label]="t('remove')"
+                (click)="remove(line)"
+              >
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          </td>
+        }
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td [attr.colspan]="canEdit() ? 5 : 4" class="text-muted-color">{{ t('empty') }}</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (fee(); as fee) {
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 rounded-border bg-surface-50 px-3 py-2 dark:bg-surface-800"
+    >
+      <div class="flex flex-col">
+        <span
+          class="font-medium"
+          [class.line-through]="!fee.applies"
+          [class.text-muted-color]="!fee.applies"
+        >
+          {{ t('fee.title') }}: {{ fee.price_gross | currency }}
+        </span>
+        <small class="text-muted-color">
+          {{ fee.applies ? t('fee.charged') : t('fee.notCharged') }}
+        </small>
+      </div>
+      @if (canEdit()) {
+        <p-select
+          class="w-full sm:w-64"
+          optionLabel="label"
+          optionValue="value"
+          [ariaLabel]="t('fee.title')"
+          [options]="feeOptions()"
+          [ngModel]="feeChoice()"
+          [disabled]="busy()"
+          (ngModelChange)="setFee($event)"
+        />
+      }
+    </div>
+  } @else if (canEdit()) {
+    <div>
+      <button pButton type="button" text size="small" [disabled]="busy()" (click)="chargeFee()">
+        <i class="pi pi-plus"></i>
+        {{ t('fee.add') }}
+      </button>
+    </div>
+  }
+
+  @if (order().totals; as totals) {
+    <dl class="m-0 ml-auto grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-right">
+      @if (vat().payer) {
+        <dt class="text-muted-color">{{ t('totals.net') }}</dt>
+        <dd class="m-0">{{ totals.net | currency }}</dd>
+        <dt class="text-muted-color">{{ t('totals.vat') }}</dt>
+        <dd class="m-0">{{ totals.vat | currency }}</dd>
+      }
+      <dt class="text-lg font-semibold">{{ t('totals.gross') }}</dt>
+      <dd class="m-0 text-lg font-semibold">{{ totals.gross | currency }}</dd>
+    </dl>
+  }
+
+  @if (lines().length && auth.can('inventory.view')) {
+    <p class="m-0 text-sm text-muted-color">
+      <i class="pi pi-info-circle mr-1"></i>{{ t('stockNote') }}
+    </p>
+  }
+
+  @if (canEdit()) {
+    <app-line-dialog
+      [(editing)]="editing"
+      [orderId]="order().id"
+      [locationId]="order().location_id"
+      (saved)="changed.emit($event)"
+    />
+  }
+</section>

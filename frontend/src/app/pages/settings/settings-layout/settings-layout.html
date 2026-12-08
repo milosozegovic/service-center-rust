@@ -1,0 +1,31 @@
+<div *transloco="let t; prefix: 'settings'" class="mx-auto flex max-w-6xl flex-col gap-4">
+  <h1 class="m-0 text-2xl font-semibold">{{ t('title') }}</h1>
+
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start">
+    <nav class="shrink-0 lg:sticky lg:top-20 lg:w-56" [attr.aria-label]="t('sectionsLabel')">
+      <ul
+        class="m-0 -mx-4 flex list-none gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0"
+      >
+        @for (section of visibleSections(); track section.route) {
+          <li class="shrink-0">
+            <a
+              #link
+              class="flex items-center gap-2 rounded-border px-3 py-2 whitespace-nowrap text-color hover:bg-emphasis"
+              routerLinkActive="bg-highlight! font-medium"
+              ariaCurrentWhenActive="page"
+              [routerLink]="section.route"
+              (isActiveChange)="$event && reveal(link)"
+            >
+              <i class="text-muted-color" [class]="section.icon"></i>
+              {{ t('sections.' + section.label) }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="min-w-0 flex-1">
+      <router-outlet />
+    </div>
+  </div>
+</div>

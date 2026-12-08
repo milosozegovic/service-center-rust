@@ -1,0 +1,84 @@
+<section
+  *transloco="let t; prefix: 'settings.fields'"
+  class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+      <p class="m-0 text-muted-color">{{ t('intro') }}</p>
+    </div>
+    <button pButton type="button" (click)="editing.set(null)">
+      <i class="pi pi-plus"></i>
+      {{ t('new') }}
+    </button>
+  </div>
+
+  <ng-template #details let-field>
+    <span class="text-sm text-muted-color">
+      {{ t('types.' + field.type) }} ·
+      {{
+        field.asset_type_id === null
+          ? t('allTypes')
+          : (typeNames().get(field.asset_type_id) | label)
+      }}
+      @if (field.required) {
+        · {{ t('required') }}
+      }
+      @if (field.searchable) {
+        · {{ t('searchable') }}
+      }
+    </span>
+  </ng-template>
+
+  @if (list.loading()) {
+    <p-skeleton height="12rem" />
+  } @else {
+    <ul class="m-0 flex list-none flex-col p-0">
+      @for (field of list.active(); track field.id; let i = $index, first = $first, last = $last) {
+        <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-2">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <span class="font-medium">{{ field.label | label }}</span>
+            <ng-container *ngTemplateOutlet="details; context: { $implicit: field }" />
+          </div>
+          <app-row-actions
+            [name]="label(field.label)"
+            [first]="first"
+            [last]="last"
+            [busy]="list.busy()"
+            (move)="list.move(i, $event)"
+            (edit)="editing.set(field)"
+            (archive)="setArchived(field, true)"
+          />
+        </li>
+      } @empty {
+        <li class="border-t border-surface first:border-t-0 py-2 text-muted-color">
+          {{ t('empty') }}
+        </li>
+      }
+    </ul>
+
+    @if (list.archived().length) {
+      <div class="flex flex-col gap-1">
+        <h3 class="m-0 text-sm font-medium text-muted-color">{{ t('archivedTitle') }}</h3>
+        <ul class="m-0 flex list-none flex-col p-0">
+          @for (field of list.archived(); track field.id) {
+            <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-2">
+              <div class="flex min-w-0 flex-1 flex-col opacity-70">
+                <span>{{ field.label | label }}</span>
+                <ng-container *ngTemplateOutlet="details; context: { $implicit: field }" />
+              </div>
+              <app-row-actions
+                [name]="label(field.label)"
+                [archived]="true"
+                [busy]="list.busy()"
+                (restore)="setArchived(field, false)"
+              />
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  <app-asset-field-drawer [(field)]="editing" [types]="types()" (saved)="list.put($event)" />
+</section>

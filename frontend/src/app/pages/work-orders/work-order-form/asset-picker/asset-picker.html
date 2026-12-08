@@ -1,0 +1,46 @@
+<div *transloco="let t; prefix: 'workOrders.form'" class="flex gap-2">
+  <p-select
+    class="min-w-0 flex-1"
+    optionLabel="label"
+    optionValue="value"
+    fluid
+    [inputId]="inputId()"
+    [formControl]="control()"
+    [options]="options()"
+    [invalid]="invalid()"
+    [loading]="assets.isLoading()"
+    [placeholder]="clientId() ? t('chooseAsset') : t('chooseClientFirst')"
+    [emptyMessage]="t('noAssets')"
+  >
+    <ng-template #item let-option>
+      <div class="flex flex-col">
+        <span>{{ option.label }}</span>
+        <span class="text-sm text-muted-color">{{ option.detail }}</span>
+      </div>
+    </ng-template>
+  </p-select>
+  @if (allowCreate() && auth.can('assets.create')) {
+    <button
+      pButton
+      type="button"
+      outlined
+      severity="secondary"
+      class="shrink-0"
+      [disabled]="!clientId()"
+      [attr.aria-label]="t('newAsset')"
+      (click)="drawerOpen.set(true)"
+    >
+      <i class="pi pi-plus"></i>
+      <span class="hidden sm:inline">{{ t('newAsset') }}</span>
+    </button>
+  }
+</div>
+
+@if (clientId(); as clientId) {
+  <app-asset-drawer
+    [(visible)]="drawerOpen"
+    [clientId]="clientId"
+    [clientName]="clientName()"
+    (created)="added($event)"
+  />
+}

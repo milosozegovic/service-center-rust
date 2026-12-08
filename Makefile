@@ -1,0 +1,75 @@
+HOST_UID := $(shell id -u)
+HOST_GID := $(shell id -g)
+export HOST_UID HOST_GID
+
+DC := docker compose
+CERT := docker/certs/service-center-rust.localhost.pem
+CERT_KEY := docker/certs/service-center-rust.localhost-key.pem
+
+.PHONY: up down certs sh app cargo npm ng fresh demo test test-db test-rust test-js e2e format lint logs
+
+up: .env $(CERT)
+	$(DC) up -d --build
+
+down:
+	$(DC) down
+
+certs: $(CERT)
+
+$(CERT):
+	mkcert -cert-file $(CERT) -key-file $(CERT_KEY) service-center-rust.localhost "*.service-center-rust.localhost"
+
+# a new .env gets its own APP_KEY, the key that encrypts cookies and sessions
+.env:
+	sed "s|^APP_KEY=.*|APP_KEY=base64:$$(openssl rand -base64 32)|" .env.example > .env
+
+sh:
+	$(DC) exec app bash
+
+# one of the app's console commands, e.g. make app c="migrate:status"
+app:
+	$(DC) exec app cargo run --quiet -- $(c)
+
+cargo:
+	$(DC) exec app cargo $(c)
+
+npm:
+	$(DC) exec frontend npm $(c)
+
+ng:
+	$(DC) exec frontend npx ng $(c)
+
+fresh:
+	$(DC) exec app cargo run --quiet -- migrate:fresh --seed
+
+demo:
+	$(DC) exec app cargo run --quiet -- db:seed demo
+
+# tests (ideas/009): cargo test and Vitest; pass arguments with c="…", e.g. make test-rust c="clients"
+test: test-rust test-js
+
+# the init script creates the tests' database on a new volume; this creates it on an existing one
+test-db:
+	@$(DC) exec -T db sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "select 1 from pg_database where datname = '"'"'service_center_testing'"'"'" | grep -q 1 \
+		|| createdb -U "$$POSTGRES_USER" service_center_testing'
+
+# Laravel Rust's tests lease numbered copies of the database they're pointed at (service_center_testing_1, …)
+test-rust: test-db
+	$(DC) exec app sh -c 'DATABASE_URL="$${DATABASE_URL%/*}/service_center_testing" cargo test $(c)'
+
+test-js:
+	$(DC) exec frontend npx ng test --watch=false $(c)
+
+# Playwright against the running app at https://service-center-rust.localhost
+e2e:
+	$(DC) --profile e2e run --rm e2e npx playwright test $(c)
+
+format:
+	$(DC) exec app cargo fmt
+	$(DC) exec frontend npx prettier --write .
+
+lint:
+	$(DC) exec app cargo clippy --all-targets
+
+logs:
+	$(DC) logs -f

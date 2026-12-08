@@ -1,0 +1,93 @@
+<p-dialog
+  *transloco="let t; prefix: 'inventory.supplier'"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)] sm:w-[30rem]"
+  [modal]="true"
+  [draggable]="false"
+  [visible]="visible()"
+  [header]="supplier() ? t('editTitle') : t('newTitle')"
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex flex-col gap-2">
+      <label for="supplier-name">{{ t('name') }}</label>
+      <input
+        pInputText
+        id="supplier-name"
+        formControlName="name"
+        fluid
+        [invalid]="invalid('name')"
+      />
+      <app-field-error [control]="form.controls.name" />
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="supplier-phone">{{ t('phone') }}</label>
+        <input
+          pInputText
+          id="supplier-phone"
+          type="tel"
+          formControlName="phone"
+          fluid
+          [invalid]="invalid('phone')"
+        />
+        <app-field-error [control]="form.controls.phone" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="supplier-email">{{ t('email') }}</label>
+        <input
+          pInputText
+          id="supplier-email"
+          type="email"
+          formControlName="email"
+          fluid
+          [invalid]="invalid('email')"
+        />
+        <app-field-error [control]="form.controls.email" />
+      </div>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="supplier-notes">{{ t('notes') }}</label>
+      <textarea
+        pTextarea
+        id="supplier-notes"
+        formControlName="notes"
+        rows="2"
+        fluid
+        [autoResize]="true"
+        [invalid]="invalid('notes')"
+      ></textarea>
+      <app-field-error [control]="form.controls.notes" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+      @if (supplier(); as current) {
+        @if (current.archived) {
+          <p-button
+            class="ml-auto"
+            type="button"
+            icon="pi pi-replay"
+            text
+            severity="secondary"
+            [label]="t('restore')"
+            [disabled]="saving()"
+            (onClick)="setArchived(false)"
+          />
+        } @else {
+          <p-button
+            class="ml-auto"
+            type="button"
+            icon="pi pi-eye-slash"
+            text
+            severity="danger"
+            [label]="t('archive')"
+            [disabled]="saving()"
+            (onClick)="setArchived(true)"
+          />
+        }
+      }
+    </div>
+  </form>
+</p-dialog>

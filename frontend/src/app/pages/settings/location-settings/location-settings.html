@@ -1,0 +1,77 @@
+<section
+  *transloco="let t; prefix: 'settings.locations'"
+  class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+      <p class="m-0 text-muted-color">{{ t('intro') }}</p>
+    </div>
+    <button pButton type="button" (click)="editing.set(null)">
+      <i class="pi pi-plus"></i>
+      {{ t('new') }}
+    </button>
+  </div>
+
+  @if (list.loading()) {
+    <p-skeleton height="8rem" />
+  } @else {
+    <ul class="m-0 flex list-none flex-col p-0">
+      @for (
+        location of list.active();
+        track location.id;
+        let i = $index, first = $first, last = $last
+      ) {
+        <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-2">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <span class="flex flex-wrap items-center gap-2 font-medium">
+              {{ location.name }}
+              @if (first) {
+                <p-tag severity="secondary" [value]="t('default')" />
+              }
+            </span>
+            @if (location.address || location.phone) {
+              <span class="text-sm text-muted-color">
+                {{ location.address }}
+                @if (location.address && location.phone) {
+                  ·
+                }
+                {{ location.phone }}
+              </span>
+            }
+          </div>
+          <app-row-actions
+            [name]="location.name"
+            [first]="first"
+            [last]="last"
+            [busy]="list.busy()"
+            (move)="list.move(i, $event)"
+            (edit)="editing.set(location)"
+            (archive)="setArchived(location, true)"
+          />
+        </li>
+      }
+    </ul>
+
+    @if (list.archived().length) {
+      <div class="flex flex-col gap-1">
+        <h3 class="m-0 text-sm font-medium text-muted-color">{{ t('archivedTitle') }}</h3>
+        <ul class="m-0 flex list-none flex-col p-0">
+          @for (location of list.archived(); track location.id) {
+            <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-2">
+              <span class="min-w-0 flex-1 text-muted-color">{{ location.name }}</span>
+              <app-row-actions
+                [name]="location.name"
+                [archived]="true"
+                [busy]="list.busy()"
+                (restore)="setArchived(location, false)"
+              />
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  <app-location-dialog [(location)]="editing" (saved)="list.put($event)" />
+</section>

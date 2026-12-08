@@ -1,0 +1,90 @@
+<section
+  *transloco="let t; prefix: 'inventory.movements'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <h3 class="m-0 text-lg font-semibold">{{ t('title') }}</h3>
+
+  <p-table
+    [value]="result()?.data ?? []"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [showGridlines]="true"
+    [loading]="movements.isLoading()"
+    [paginator]="(result()?.meta?.total ?? 0) > rows"
+    [rows]="rows"
+    [totalRecords]="result()?.meta?.total ?? 0"
+    [first]="(page() - 1) * rows"
+    (onLazyLoad)="load($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th>{{ t('columns.date') }}</th>
+        <th>{{ t('columns.description') }}</th>
+        @if (perLocation()) {
+          <th class="hidden md:table-cell">{{ t('columns.location') }}</th>
+        }
+        <th class="text-right">{{ t('columns.change') }}</th>
+        <th class="hidden text-right sm:table-cell">{{ t('columns.balance') }}</th>
+        <th class="hidden lg:table-cell">{{ t('columns.user') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-movement>
+      <tr>
+        <td class="whitespace-nowrap">{{ movement.created_at | date: 'short' }}</td>
+        <td>
+          @if (movement.receipt; as receipt) {
+            <a class="font-medium" [routerLink]="['/inventory/receipts', receipt.id]">
+              {{ t('receipt', { id: receipt.id }) }}
+            </a>
+            <span class="block text-sm text-muted-color">
+              {{ receipt.supplier }}{{ receipt.supplier && receipt.document_number ? ' · ' : ''
+              }}{{ receipt.document_number
+              }}{{ movement.unit_cost !== null ? ' · ' + (movement.unit_cost | currency) : '' }}
+            </span>
+          } @else if (movement.order; as order) {
+            <a class="font-medium" [routerLink]="['/work-orders', order.id]">
+              {{ t('order', { number: order.number }) }}
+            </a>
+            <span class="block text-sm text-muted-color">
+              {{ +movement.quantity < 0 ? t('used') : t('returned') }}
+            </span>
+          } @else {
+            <span class="font-medium">{{ t('reasons.' + movement.reason) }}</span>
+            @if (movement.note) {
+              <span class="block text-sm text-muted-color">{{ movement.note }}</span>
+            }
+          }
+          @if (perLocation()) {
+            <span class="block text-sm text-muted-color md:hidden">{{
+              movement.location.name
+            }}</span>
+          }
+        </td>
+        @if (perLocation()) {
+          <td class="hidden md:table-cell">{{ movement.location.name }}</td>
+        }
+        <td
+          class="text-right font-medium whitespace-nowrap"
+          [class.text-green-600]="+movement.quantity > 0"
+          [class.text-red-500]="+movement.quantity < 0"
+        >
+          {{ +movement.quantity > 0 ? '+' : '' }}{{ movement.quantity | number: '1.0-3' }}
+        </td>
+        <td class="hidden text-right whitespace-nowrap sm:table-cell">
+          {{ movement.balance_after | number: '1.0-3' }}
+          <span class="text-muted-color">{{ unit() | label }}</span>
+        </td>
+        <td class="hidden lg:table-cell">{{ movement.user }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="6" class="text-muted-color">
+          @if (!movements.isLoading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>

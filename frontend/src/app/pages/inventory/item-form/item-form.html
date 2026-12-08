@@ -1,0 +1,74 @@
+<div *transloco="let t; prefix: 'inventory.item'" class="flex flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      severity="secondary"
+      [attr.aria-label]="t('back')"
+      (click)="leave()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <div class="min-w-0">
+      <h2 class="m-0 truncate text-xl font-semibold">
+        {{ isNew() ? t('newTitle') : loaded()?.name }}
+      </h2>
+      @if (loaded(); as item) {
+        @if (item.manufacturer || item.part_number) {
+          <p class="m-0 text-muted-color">
+            {{ item.manufacturer }}{{ item.manufacturer && item.part_number ? ' · ' : ''
+            }}<span class="font-mono">{{ item.part_number }}</span>
+          </p>
+        }
+      }
+    </div>
+  </div>
+
+  @if (isNew() || loaded()) {
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <form
+        class="flex flex-col gap-5 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+        novalidate
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        @if (!canSave()) {
+          <p-message severity="secondary" icon="pi pi-lock">{{ t('readOnly') }}</p-message>
+        }
+
+        <app-item-fields [form]="form" [itemId]="loaded()?.id" />
+
+        <div class="flex flex-wrap items-center gap-2">
+          @if (canSave()) {
+            <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+          }
+          <button pButton type="button" text severity="secondary" (click)="leave()">
+            {{ canSave() ? t('cancel') : t('back') }}
+          </button>
+          @if (loaded() && canSave()) {
+            <p-button
+              class="ml-auto"
+              icon="pi pi-trash"
+              severity="danger"
+              text
+              [label]="t('archive')"
+              (onClick)="archive()"
+            />
+          }
+        </div>
+      </form>
+
+      @if (loaded(); as item) {
+        <app-stock-card [item]="item" (adjusted)="adjusted()" />
+      }
+    </div>
+
+    @if (loaded(); as item) {
+      <app-item-movements [itemId]="item.id" [unit]="item.unit" [version]="stockVersion()" />
+    }
+  } @else {
+    <p-skeleton height="28rem" />
+  }
+</div>

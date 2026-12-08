@@ -1,0 +1,32 @@
+<p-dialog
+  *transloco="let t; prefix: 'settings.assetTypes'"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)] sm:w-[28rem]"
+  [modal]="true"
+  [draggable]="false"
+  [visible]="visible()"
+  [header]="type() ? t('editTitle') : t('newTitle')"
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex flex-col gap-2">
+      <label for="asset-type-name">{{ t('name') }}</label>
+      <input
+        pInputText
+        id="asset-type-name"
+        formControlName="name"
+        fluid
+        [invalid]="form.controls.name.touched && form.controls.name.invalid"
+      />
+      @if (type()) {
+        <small class="text-muted-color">{{ t('renameHint') }}</small>
+      }
+      <app-field-error [control]="form.controls.name" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+    </div>
+  </form>
+</p-dialog>

@@ -1,0 +1,92 @@
+<div
+  *transloco="let t; prefix: 'inventory.receipts'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-3 sm:p-4 dark:bg-surface-900"
+>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <p-iconfield class="w-full sm:max-w-md">
+      <p-inputicon class="pi pi-search" />
+      <input
+        pInputText
+        type="search"
+        fluid
+        [formControl]="searchControl"
+        [placeholder]="t('search')"
+        [attr.aria-label]="t('search')"
+      />
+    </p-iconfield>
+    @if (auth.can('inventory.update')) {
+      <a pButton class="sm:ml-auto" routerLink="new">
+        <i class="pi pi-plus"></i>
+        {{ t('new') }}
+      </a>
+    }
+  </div>
+
+  <p-table
+    [value]="result()?.data ?? []"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [rowHover]="true"
+    [showGridlines]="true"
+    [loading]="receipts.isLoading()"
+    [paginator]="(result()?.meta?.total ?? 0) > rows"
+    [rows]="rows"
+    [totalRecords]="result()?.meta?.total ?? 0"
+    [first]="(page() - 1) * rows"
+    (onLazyLoad)="load($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th class="whitespace-nowrap">{{ t('columns.number') }}</th>
+        <th class="hidden sm:table-cell">{{ t('columns.date') }}</th>
+        <th>{{ t('columns.supplier') }}</th>
+        @if (perLocation()) {
+          <th class="hidden lg:table-cell">{{ t('columns.location') }}</th>
+        }
+        <th class="hidden text-right md:table-cell">{{ t('columns.lines') }}</th>
+        <th class="text-right">{{ t('columns.total') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-receipt>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(receipt.id)">
+        <td class="whitespace-nowrap">
+          <a class="font-medium" [routerLink]="[receipt.id]" (click)="$event.stopPropagation()">
+            #{{ receipt.id }}
+          </a>
+          <span class="block text-sm text-muted-color sm:hidden">
+            {{ receipt.created_at | date: 'shortDate' }}
+          </span>
+        </td>
+        <td class="hidden whitespace-nowrap sm:table-cell">
+          {{ receipt.created_at | date: 'short' }}
+        </td>
+        <td>
+          <span>{{ receipt.supplier?.name ?? t('noSupplier') }}</span>
+          @if (receipt.document_number) {
+            <span class="block font-mono text-sm text-muted-color">
+              {{ receipt.document_number }}
+            </span>
+          }
+        </td>
+        @if (perLocation()) {
+          <td class="hidden lg:table-cell">{{ receipt.location.name }}</td>
+        }
+        <td class="hidden text-right md:table-cell">{{ receipt.line_count }}</td>
+        <td class="text-right whitespace-nowrap">{{ receipt.total | currency }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="6" class="text-muted-color">
+          @if (!receipts.isLoading()) {
+            {{ search() ? t('emptySearch') : t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (result(); as result) {
+    <p class="m-0 text-sm text-muted-color">{{ t('total', { count: result.meta.total }) }}</p>
+  }
+</div>

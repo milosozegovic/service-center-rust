@@ -1,0 +1,145 @@
+<div *transloco="let t; prefix: 'clients'" class="flex flex-col gap-5" [formGroup]="form()">
+  <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+    <legend class="mb-2 p-0">{{ t('form.type') }}</legend>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">
+      @for (type of clientTypes; track type) {
+        <div class="flex items-center gap-2">
+          <p-radiobutton
+            formControlName="type"
+            [name]="idPrefix() + 'type'"
+            [inputId]="idPrefix() + 'type-' + type"
+            [value]="type"
+          />
+          <label [for]="idPrefix() + 'type-' + type">{{ t('types.' + type) }}</label>
+        </div>
+      }
+    </div>
+  </fieldset>
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'name'">{{
+      isCompany() ? t('form.companyName') : t('form.personName')
+    }}</label>
+    <input
+      pInputText
+      [id]="idPrefix() + 'name'"
+      formControlName="name"
+      fluid
+      [invalid]="invalid('name')"
+    />
+    <app-field-error [control]="form().controls.name" />
+  </div>
+
+  @if (isCompany()) {
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label [for]="idPrefix() + 'tax_number'">{{ t('form.taxNumber') }}</label>
+        <input
+          pInputText
+          [id]="idPrefix() + 'tax_number'"
+          formControlName="tax_number"
+          inputmode="numeric"
+          maxlength="13"
+          fluid
+          [invalid]="invalid('tax_number')"
+        />
+        <app-field-error [control]="form().controls.tax_number" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label [for]="idPrefix() + 'vat_number'">{{ t('form.vatNumber') }}</label>
+        <input
+          pInputText
+          [id]="idPrefix() + 'vat_number'"
+          formControlName="vat_number"
+          inputmode="numeric"
+          maxlength="12"
+          fluid
+          [attr.aria-describedby]="idPrefix() + 'vat_number-hint'"
+          [invalid]="invalid('vat_number')"
+        />
+        <small [id]="idPrefix() + 'vat_number-hint'" class="text-muted-color">{{
+          t('form.vatHint')
+        }}</small>
+        <app-field-error [control]="form().controls.vat_number" />
+      </div>
+    </div>
+  }
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'phone'">{{ t('form.phone') }}</label>
+      <input
+        pInputText
+        [id]="idPrefix() + 'phone'"
+        type="tel"
+        formControlName="phone"
+        fluid
+        [invalid]="invalid('phone')"
+      />
+      <app-field-error [control]="form().controls.phone" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'email'">{{ t('form.email') }}</label>
+      <input
+        pInputText
+        [id]="idPrefix() + 'email'"
+        type="email"
+        formControlName="email"
+        fluid
+        [invalid]="invalid('email')"
+      />
+      <app-field-error [control]="form().controls.email" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'address'">{{ t('form.address') }}</label>
+    <input
+      pInputText
+      [id]="idPrefix() + 'address'"
+      formControlName="address"
+      fluid
+      [invalid]="invalid('address')"
+    />
+    <app-field-error [control]="form().controls.address" />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-[10rem_1fr]">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'postal_code'">{{ t('form.postalCode') }}</label>
+      <input
+        pInputText
+        [id]="idPrefix() + 'postal_code'"
+        formControlName="postal_code"
+        fluid
+        [invalid]="invalid('postal_code')"
+      />
+      <app-field-error [control]="form().controls.postal_code" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'city'">{{ t('form.city') }}</label>
+      <input
+        pInputText
+        [id]="idPrefix() + 'city'"
+        formControlName="city"
+        fluid
+        [invalid]="invalid('city')"
+      />
+      <app-field-error [control]="form().controls.city" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'notes'">{{ t('form.notes') }}</label>
+    <textarea
+      pTextarea
+      [id]="idPrefix() + 'notes'"
+      formControlName="notes"
+      rows="3"
+      fluid
+      [autoResize]="true"
+      [invalid]="invalid('notes')"
+    ></textarea>
+    <app-field-error [control]="form().controls.notes" />
+  </div>
+</div>

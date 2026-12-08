@@ -1,0 +1,29 @@
+<nav *transloco="let t; prefix: 'layout.menu'" class="p-3" [attr.aria-label]="t('label')">
+  <ul class="m-0 flex list-none flex-col gap-1 p-0">
+    @for (entry of visibleEntries(); track entry.label) {
+      <li>
+        @if (entry.route) {
+          <a
+            class="flex items-center gap-3 rounded-border px-3 py-2 text-color hover:bg-emphasis"
+            routerLinkActive="bg-highlight! font-medium"
+            ariaCurrentWhenActive="page"
+            [routerLink]="entry.route"
+            (click)="navigate.emit()"
+          >
+            <i class="text-lg" [class]="entry.icon"></i>
+            {{ t(entry.label) }}
+          </a>
+        } @else {
+          <span
+            class="flex cursor-default items-center gap-3 rounded-border px-3 py-2 text-muted-color opacity-60"
+            aria-disabled="true"
+          >
+            <i class="text-lg" [class]="entry.icon"></i>
+            {{ t(entry.label) }}
+            <span class="ml-auto text-xs">{{ t('soon') }}</span>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+</nav>

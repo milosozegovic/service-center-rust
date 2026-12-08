@@ -1,0 +1,144 @@
+<div *transloco="let t; prefix: 'inventory.item'" class="flex flex-col gap-5" [formGroup]="form()">
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'name'">{{ t('name') }}</label>
+    <input
+      pInputText
+      formControlName="name"
+      fluid
+      [id]="idPrefix() + 'name'"
+      [invalid]="invalid('name')"
+    />
+    <app-field-error [control]="form().controls.name" />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'unit'">{{ t('unit') }}</label>
+      <p-autocomplete
+        formControlName="unit"
+        fluid
+        [inputId]="idPrefix() + 'unit'"
+        [dropdown]="true"
+        [showEmptyMessage]="false"
+        [suggestions]="unitSuggestions()"
+        [invalid]="invalid('unit')"
+        (completeMethod)="suggestUnits($event)"
+      />
+      <small class="text-muted-color">{{ t('listHint') }}</small>
+      <app-field-error [control]="form().controls.unit" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'category'">{{ t('category') }}</label>
+      <p-autocomplete
+        formControlName="category"
+        fluid
+        [inputId]="idPrefix() + 'category'"
+        [dropdown]="true"
+        [showEmptyMessage]="false"
+        [suggestions]="categorySuggestions()"
+        [invalid]="invalid('category')"
+        (completeMethod)="suggestCategories($event)"
+      />
+      <app-field-error [control]="form().controls.category" />
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'manufacturer'">{{ t('manufacturer') }}</label>
+      <input
+        pInputText
+        formControlName="manufacturer"
+        fluid
+        [id]="idPrefix() + 'manufacturer'"
+        [invalid]="invalid('manufacturer')"
+      />
+      <app-field-error [control]="form().controls.manufacturer" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'part-number'">{{ t('partNumber') }}</label>
+      <input
+        pInputText
+        formControlName="part_number"
+        class="font-mono"
+        fluid
+        [id]="idPrefix() + 'part-number'"
+        [invalid]="invalid('part_number')"
+      />
+      <app-field-error [control]="form().controls.part_number" />
+    </div>
+  </div>
+
+  @if (duplicates().length) {
+    <p-message severity="warn" icon="pi pi-exclamation-triangle">
+      <span class="flex flex-col gap-1">
+        <span>{{ t('duplicate') }}</span>
+        @for (item of duplicates(); track item.id) {
+          <a
+            class="font-medium underline"
+            target="_blank"
+            [routerLink]="['/inventory/items', item.id]"
+          >
+            {{ item.name }}{{ item.manufacturer ? ' (' + item.manufacturer + ')' : '' }}
+          </a>
+        }
+      </span>
+    </p-message>
+  }
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'sku'">{{ t('sku') }}</label>
+      <input
+        pInputText
+        formControlName="sku"
+        class="font-mono"
+        fluid
+        [id]="idPrefix() + 'sku'"
+        [invalid]="invalid('sku')"
+      />
+      <app-field-error [control]="form().controls.sku" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'barcode'">{{ t('barcode') }}</label>
+      <input
+        pInputText
+        formControlName="barcode"
+        class="font-mono"
+        fluid
+        [id]="idPrefix() + 'barcode'"
+        [invalid]="invalid('barcode')"
+      />
+      <app-field-error [control]="form().controls.barcode" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'compatible-models'">{{ t('compatibleModels') }}</label>
+    <input
+      pInputText
+      formControlName="compatible_models"
+      fluid
+      [id]="idPrefix() + 'compatible-models'"
+      [placeholder]="t('compatibleModelsHint')"
+      [invalid]="invalid('compatible_models')"
+    />
+    <app-field-error [control]="form().controls.compatible_models" />
+  </div>
+
+  <app-price-fields [controls]="form().controls" [idPrefix]="idPrefix()" [label]="t('price')" />
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'notes'">{{ t('notes') }}</label>
+    <textarea
+      pTextarea
+      formControlName="notes"
+      rows="2"
+      fluid
+      [id]="idPrefix() + 'notes'"
+      [autoResize]="true"
+      [invalid]="invalid('notes')"
+    ></textarea>
+    <app-field-error [control]="form().controls.notes" />
+  </div>
+</div>

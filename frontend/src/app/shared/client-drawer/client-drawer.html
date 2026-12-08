@@ -1,0 +1,24 @@
+<p-drawer
+  *transloco="let t; prefix: 'clients.form'"
+  position="right"
+  appendTo="body"
+  styleClass="w-full! sm:w-[34rem]!"
+  [(visible)]="visible"
+  [header]="t('newTitle')"
+  (onShow)="opened()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <app-client-fields idPrefix="new-client-" [form]="form" />
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button
+        type="button"
+        text
+        severity="secondary"
+        [label]="t('cancel')"
+        (onClick)="visible.set(false)"
+      />
+    </div>
+  </form>
+</p-drawer>

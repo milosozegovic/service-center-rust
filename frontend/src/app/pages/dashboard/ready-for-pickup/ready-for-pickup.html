@@ -1,0 +1,57 @@
+<p-card
+  *transloco="let t; prefix: 'dashboard.readyForPickup'"
+  class="h-full"
+  [header]="t('title')"
+  [subheader]="t('subtitle')"
+>
+  <p-table [value]="rows()" [loading]="loading()" [rowHover]="true" [showGridlines]="true">
+    <ng-template #header>
+      <tr>
+        <th>{{ t('number') }}</th>
+        <th>{{ t('client') }}</th>
+        <th class="hidden sm:table-cell">{{ t('asset') }}</th>
+        <th class="hidden md:table-cell">{{ t('doneOn') }}</th>
+        <th class="text-right whitespace-nowrap">{{ t('days') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(row.id)">
+        <td>
+          <a
+            class="font-semibold"
+            [routerLink]="['/work-orders', row.id]"
+            (click)="$event.stopPropagation()"
+            >{{ row.number }}</a
+          >
+        </td>
+        <td>
+          <span class="flex flex-col">
+            <span>{{ row.client?.name }}</span>
+            <span class="text-sm text-muted-color">{{ row.client?.phone }}</span>
+          </span>
+        </td>
+        <td class="hidden sm:table-cell">
+          <span class="flex flex-col">
+            <span>{{ row.asset?.brand }} {{ row.asset?.model }}</span>
+            <span class="text-sm text-muted-color">{{ row.asset?.type | label }}</span>
+          </span>
+        </td>
+        <td class="hidden whitespace-nowrap md:table-cell">
+          {{ row.status_changed_at | date: 'mediumDate' }}
+        </td>
+        <td class="text-right">
+          <p-tag [severity]="row.severity" [value]="row.days" />
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="5" class="text-muted-color">
+          @if (!loading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>

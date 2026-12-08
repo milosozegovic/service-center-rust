@@ -1,0 +1,760 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "errors": {
+      "required": "Required.",
+      "email": "Enter a valid email address.",
+      "maxlength": "At most {{ requiredLength }} characters.",
+      "digits": "Enter exactly {{ count }} digits.",
+      "client": "Choose a client from the list.",
+      "minlength": "At least {{ requiredLength }} characters.",
+      "min": "At least {{ min }}.",
+      "max": "At most {{ max }}.",
+      "pattern": "Not a valid value.",
+      "mismatch": "The passwords don't match.",
+      "item": "Pick an item from the list."
+    },
+    "httpErrors": {
+      "title": "Error",
+      "offline": "Can't reach the server. Check the internet connection.",
+      "forbidden": "You don't have permission to do that.",
+      "notFound": "The record doesn't exist or has been archived.",
+      "server": "Something went wrong on the server. Try again.",
+      "maintenance": "The app is being updated. Try again in a minute."
+    },
+    "price": {
+      "net": "Excl. VAT",
+      "gross": "Incl. VAT ({{ rate }}%)",
+      "hint": "Type either one and the other is calculated. The one you typed is kept."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "login": "Email or username",
+      "password": "Password",
+      "remember": "Remember me",
+      "submit": "Sign in",
+      "errors": {
+        "failed": "Wrong sign-in details.",
+        "throttled": "Too many sign-in attempts. Wait a minute and try again.",
+        "unavailable": "Signing in isn't possible right now. Try again."
+      }
+    }
+  },
+  "layout": {
+    "header": {
+      "toggleMenu": "Menu",
+      "logout": "Sign out",
+      "changePassword": "Change password",
+      "language": "Language: {{ name }}"
+    },
+    "menu": {
+      "label": "Main menu",
+      "dashboard": "Dashboard",
+      "workOrders": "Work orders",
+      "clients": "Clients",
+      "assets": "Tools",
+      "inventory": "Inventory",
+      "invoices": "Invoices",
+      "settings": "Settings",
+      "soon": "soon"
+    },
+    "password": {
+      "title": "Change password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "hint": "At least 8 characters. You'll be signed out on your other devices.",
+      "save": "Change password",
+      "cancel": "Cancel",
+      "saved": "Your password was changed."
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "greeting": "Welcome, {{ name }}.",
+    "stages": {
+      "received": "Received",
+      "inProgress": "In progress",
+      "waiting": "Waiting for parts or client",
+      "done": "Ready for pickup"
+    },
+    "waitingForParts": {
+      "title": "Waiting for parts",
+      "subtitle": "Ordered parts and the work orders waiting for them",
+      "number": "Work order",
+      "parts": "Parts",
+      "days": "Days waiting",
+      "arrived": "Arrived",
+      "expected": "Expected {{ date }}",
+      "noParts": "No part entered on the work order.",
+      "empty": "No work orders are waiting for parts."
+    },
+    "readyForPickup": {
+      "title": "Ready for pickup",
+      "subtitle": "Done, not yet collected",
+      "number": "Work order",
+      "client": "Client",
+      "asset": "Tool",
+      "doneOn": "Done on",
+      "days": "Days waiting",
+      "empty": "Nothing waiting for pickup."
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "new": "New client",
+    "search": "Search by name, phone, email, city or JIB",
+    "empty": "No clients yet.",
+    "emptySearch": "No clients match this search.",
+    "total": "Total: {{ count }}",
+    "columns": {
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "city": "City",
+      "createdAt": "Added"
+    },
+    "types": {
+      "person": "Person",
+      "company": "Company"
+    },
+    "form": {
+      "newTitle": "New client",
+      "back": "Back to the list",
+      "readOnly": "You can view this client but not change it.",
+      "type": "Client type",
+      "personName": "Full name",
+      "companyName": "Company name",
+      "taxNumber": "JIB",
+      "vatNumber": "VAT number",
+      "vatHint": "Only for VAT payers.",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "postalCode": "Postal code",
+      "city": "City",
+      "notes": "Notes",
+      "save": "Save",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "archiveTitle": "Archive client",
+      "archiveConfirm": "Archive \"{{ name }}\"? The client won't show in the list any more but stays in the history.",
+      "saved": "Client saved.",
+      "archived": "Client archived."
+    },
+    "assets": {
+      "title": "Tools",
+      "add": "Add tool",
+      "empty": "This client has no tools yet."
+    }
+  },
+  "assets": {
+    "title": "Tools",
+    "new": "New tool",
+    "search": "Search by type, brand, model, serial number or owner",
+    "empty": "No tools yet.",
+    "emptySearch": "No tools match this search.",
+    "total": "Total: {{ count }}",
+    "columns": {
+      "asset": "Tool",
+      "identifier": "Serial number",
+      "owner": "Owner",
+      "createdAt": "Added"
+    },
+    "form": {
+      "newTitle": "New tool",
+      "back": "Back",
+      "readOnly": "You can view this tool but not change it.",
+      "owner": "Owner",
+      "ownerIs": "Owner: {{ name }}",
+      "ownerSearch": "Start typing the client's name",
+      "noClients": "No clients match this search.",
+      "newClient": "New client",
+      "ownerHint": "A change of owner is recorded in the tool's history.",
+      "type": "Type",
+      "choose": "Choose",
+      "brand": "Brand",
+      "model": "Model",
+      "identifier": "Serial number",
+      "notes": "Notes",
+      "save": "Save",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "archiveTitle": "Archive tool",
+      "archiveConfirm": "Archive \"{{ name }}\"? It won't show any more but stays in the history.",
+      "saved": "Tool saved.",
+      "archived": "Tool archived.",
+      "history": "Previous owners"
+    },
+    "workOrders": {
+      "title": "Work orders",
+      "new": "New work order",
+      "empty": "This tool hasn't been serviced yet."
+    }
+  },
+  "workOrders": {
+    "title": "Work orders",
+    "new": "New work order",
+    "search": "Search by number, fault, client or tool",
+    "empty": "No work orders yet.",
+    "emptySearch": "No work orders match this search.",
+    "total": "Total: {{ count }}",
+    "filters": {
+      "label": "Filter",
+      "open": "Open",
+      "all": "All"
+    },
+    "columns": {
+      "number": "No.",
+      "received": "Received",
+      "client": "Client",
+      "asset": "Tool",
+      "status": "Status",
+      "assignee": "Technician",
+      "location": "Location"
+    },
+    "form": {
+      "newTitle": "New work order",
+      "title": "Work order {{ number }}",
+      "back": "Back",
+      "intakeSlip": "Intake slip",
+      "intakeSlipHint": "Intake slip for the client (PDF)",
+      "readOnly": "You can view this work order but not change it.",
+      "status": "Status",
+      "statusSince": "Since {{ date }}",
+      "received": "Received",
+      "client": "Client",
+      "asset": "Tool",
+      "chooseAsset": "Choose a tool",
+      "chooseClientFirst": "Choose a client first",
+      "noAssets": "This client has no tools yet.",
+      "newAsset": "New tool",
+      "faultDescription": "Fault description",
+      "faultHint": "In the client's words: why the tool was left",
+      "visibleDamage": "Visible damage",
+      "accessories": "Accessories",
+      "accessoryDescription": "Description (e.g. 18V battery)",
+      "accessorySerial": "Serial number",
+      "removeAccessory": "Remove",
+      "noAccessories": "No accessories.",
+      "addAccessory": "Add accessory",
+      "assignee": "Technician",
+      "unassigned": "Not assigned",
+      "underWarranty": "Under warranty",
+      "clientApproved": "Client approved the repair",
+      "notes": "Internal notes",
+      "create": "Open work order",
+      "save": "Save",
+      "cancel": "Cancel",
+      "created": "Work order {{ number }} opened.",
+      "saved": "Work order saved.",
+      "statusChanged": "Status: {{ status }}",
+      "history": "Status history",
+      "location": "Location"
+    },
+    "lines": {
+      "title": "Parts and labor",
+      "addPart": "Add part",
+      "addLabor": "Add labor",
+      "editPart": "Part",
+      "editLabor": "Labor",
+      "columns": {
+        "description": "Description",
+        "quantity": "Quantity",
+        "price": "Price",
+        "amount": "Amount",
+        "actions": "Actions"
+      },
+      "empty": "No parts or labor yet.",
+      "ordered": "Ordered",
+      "expected": "Expected {{ date }}",
+      "arrived": "Arrived",
+      "edit": "Edit",
+      "remove": "Remove",
+      "removeTitle": "Remove line",
+      "removeConfirm": "Remove \"{{ name }}\" from the work order? A part already used goes back to stock.",
+      "removed": "Line removed.",
+      "saved": "Line saved.",
+      "item": "Item",
+      "itemSearch": "Name, part number, code or barcode",
+      "noItems": "No items match this search.",
+      "available": "Available at the work order's location: {{ quantity }} {{ unit }}",
+      "short": "There isn't enough in stock. You can mark the part as ordered.",
+      "description": "What was done",
+      "descriptionHint": "E.g. replaced the brushes and cleaned the commutator",
+      "quantity": "Quantity",
+      "quantityHint": "1 for a flat price, or the number of hours.",
+      "unitPrice": "Unit price",
+      "orderedLabel": "Ordered from a supplier",
+      "expectedOn": "Expected on",
+      "arrivedHint": "The part has arrived. Untick \"Ordered\" once you've checked it.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "fee": {
+        "title": "Diagnostics",
+        "auto": "Automatic: only without lines",
+        "on": "Charged",
+        "off": "Not charged",
+        "charged": "Charged",
+        "notCharged": "Not charged",
+        "add": "Charge diagnostics",
+        "saved": "Diagnostic fee saved."
+      },
+      "totals": {
+        "net": "Excl. VAT",
+        "vat": "VAT",
+        "gross": "Total"
+      },
+      "stockNote": "Parts are reserved while the work order is open, and leave stock when it's done."
+    }
+  },
+  "inventory": {
+    "title": "Inventory",
+    "tabs": {
+      "label": "Inventory sections",
+      "items": "Items",
+      "receipts": "Stock in",
+      "suppliers": "Suppliers"
+    },
+    "items": {
+      "search": "Search by name, part number, code, barcode or model",
+      "category": "Category",
+      "allCategories": "All categories",
+      "location": "Location",
+      "allLocations": "All locations",
+      "inStock": "In stock only",
+      "receive": "Stock in",
+      "new": "New item",
+      "columns": {
+        "manufacturer": "Manufacturer",
+        "partNumber": "Part number",
+        "name": "Name",
+        "sku": "Code",
+        "category": "Category",
+        "stock": "Stock",
+        "price": "Price",
+        "priceGross": "Price incl. VAT"
+      },
+      "empty": "No items yet.",
+      "emptySearch": "No items match this search.",
+      "total": "Total: {{ count }}",
+      "reserved": "{{ quantity }} reserved"
+    },
+    "item": {
+      "newTitle": "New item",
+      "back": "Back",
+      "readOnly": "You can only view this item.",
+      "name": "Name",
+      "unit": "Unit",
+      "listHint": "Pick one from the list or type a new one.",
+      "category": "Category",
+      "manufacturer": "Manufacturer",
+      "partNumber": "Part number",
+      "duplicate": "The same part number is already on:",
+      "sku": "Code",
+      "barcode": "Barcode",
+      "compatibleModels": "Compatible models",
+      "compatibleModelsHint": "E.g. DGA504, DGA506",
+      "price": "Selling price",
+      "notes": "Notes",
+      "save": "Save",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "archiveTitle": "Archive item",
+      "archiveConfirm": "Archive \"{{ name }}\"? It won't be shown anymore, but stays on stock receipts.",
+      "saved": "Item saved.",
+      "archived": "Item archived."
+    },
+    "stock": {
+      "title": "Stock",
+      "total": "Total",
+      "none": "This item hasn't been in stock yet.",
+      "lastPurchase": "Last purchase price",
+      "receive": "Stock in",
+      "adjust": "Correct stock",
+      "location": "Location",
+      "inStock": "In stock",
+      "reserved": "Reserved",
+      "available": "Available",
+      "reservedBy": "Reserved on work orders"
+    },
+    "adjustment": {
+      "title": "Correct stock",
+      "location": "Location",
+      "current": "Current stock",
+      "reason": "Reason",
+      "reasons": {
+        "count": "Stock count: quantity counted",
+        "damage": "Damage",
+        "loss": "Loss",
+        "other": "Other"
+      },
+      "quantity": {
+        "count": "Counted",
+        "damage": "Damaged",
+        "loss": "Lost",
+        "other": "Change"
+      },
+      "otherHint": "A negative number lowers the stock.",
+      "change": "Change",
+      "note": "Note",
+      "noteRequired": "Note (required)",
+      "save": "Save correction",
+      "cancel": "Cancel",
+      "saved": "Stock corrected."
+    },
+    "movements": {
+      "title": "Stock card",
+      "columns": {
+        "date": "Date",
+        "description": "Description",
+        "location": "Location",
+        "change": "Change",
+        "balance": "Stock",
+        "user": "User"
+      },
+      "receipt": "Stock in #{{ id }}",
+      "reasons": {
+        "count": "Stock count",
+        "damage": "Damage",
+        "loss": "Loss",
+        "other": "Correction"
+      },
+      "empty": "No stock changes yet.",
+      "order": "Work order {{ number }}",
+      "used": "Used",
+      "returned": "Returned to stock"
+    },
+    "receipts": {
+      "search": "Search by supplier or document number",
+      "new": "New stock in",
+      "columns": {
+        "number": "No.",
+        "date": "Date",
+        "supplier": "Supplier",
+        "location": "Location",
+        "lines": "Lines",
+        "total": "Amount"
+      },
+      "noSupplier": "No supplier",
+      "empty": "No stock received yet.",
+      "emptySearch": "Nothing matches this search.",
+      "total": "Total: {{ count }}"
+    },
+    "receipt": {
+      "newTitle": "New stock in",
+      "title": "Stock in #{{ id }}",
+      "back": "Back",
+      "location": "Location",
+      "supplier": "Supplier",
+      "noSupplier": "No supplier",
+      "newSupplier": "New supplier",
+      "documentNumber": "Document number",
+      "documentHint": "The supplier's invoice or delivery note number",
+      "lines": "Lines",
+      "item": "Item",
+      "itemSearch": "Name, part number, code or barcode",
+      "noItems": "No items match this search.",
+      "newItem": "New item",
+      "quantity": "Quantity",
+      "unitCost": "Purchase price",
+      "unitCostNet": "Purchase price excl. VAT",
+      "unitCostHint": "Purchase prices are per unit.",
+      "unitCostHintNet": "Purchase prices are per unit, excluding VAT.",
+      "lineTotal": "Amount",
+      "removeLine": "Remove line",
+      "addLine": "Add line",
+      "noLines": "Add at least one line.",
+      "total": "Total",
+      "totalNet": "Total excl. VAT",
+      "notes": "Notes",
+      "save": "Save stock in",
+      "cancel": "Cancel",
+      "saved": "Stock in saved; the stock went up.",
+      "immutable": "A saved stock in doesn't change. Put a mistake right with a stock correction on the item."
+    },
+    "suppliers": {
+      "intro": "The suppliers you buy from. You pick one when receiving stock.",
+      "new": "New supplier",
+      "columns": {
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email"
+      },
+      "archived": "Archived",
+      "empty": "No suppliers yet."
+    },
+    "supplier": {
+      "newTitle": "New supplier",
+      "editTitle": "Supplier",
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "notes": "Notes",
+      "save": "Save",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "restore": "Restore",
+      "saved": "Supplier saved.",
+      "archived": "Supplier archived.",
+      "restored": "Supplier restored."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "sectionsLabel": "Settings sections",
+    "sections": {
+      "business": "Business",
+      "locations": "Locations",
+      "workOrders": "Work orders",
+      "assetTypes": "Tool types and fields",
+      "users": "Users"
+    },
+    "row": {
+      "up": "Move up",
+      "down": "Move down",
+      "edit": "Edit",
+      "archive": "Archive",
+      "restore": "Restore",
+      "upName": "Move up: {{ name }}",
+      "downName": "Move down: {{ name }}",
+      "editName": "Edit: {{ name }}",
+      "archiveName": "Archive: {{ name }}",
+      "restoreName": "Restore: {{ name }}"
+    },
+    "business": {
+      "title": "Business",
+      "intro": "The name shows in the app's header; the other details will be printed on documents.",
+      "name": "Name",
+      "nameHint": "A short name, e.g. \"Petrović Tool Service\".",
+      "legalName": "Legal name",
+      "legalNameHint": "As registered, for invoices.",
+      "address": "Address",
+      "postalCode": "Postal code",
+      "city": "City",
+      "phone": "Phone",
+      "email": "Email",
+      "taxNumber": "JIB",
+      "vatNumber": "VAT number",
+      "vat": "VAT",
+      "vatPayer": "The business is in the VAT system",
+      "vatRate": "VAT rate",
+      "notVatPayer": "Prices are kept without VAT.",
+      "save": "Save",
+      "saved": "The business details were saved."
+    },
+    "locations": {
+      "title": "Locations",
+      "intro": "The business's branches and warehouses. Intake offers the first active location.",
+      "new": "New location",
+      "default": "Default",
+      "archivedTitle": "Archived",
+      "newTitle": "New location",
+      "editTitle": "Edit location",
+      "name": "Name",
+      "address": "Address",
+      "phone": "Phone",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The location was saved.",
+      "archived": "The location was archived.",
+      "restored": "The location was restored."
+    },
+    "numbering": {
+      "title": "Work order numbers",
+      "intro": "Applies to new work orders; existing ones keep their numbers.",
+      "format": "Number format",
+      "counter": "Running number ({{ example }})",
+      "yearly": "By year ({{ example }}), from 1 each year",
+      "prefix": "Prefix",
+      "prefixPlaceholder": "e.g. RN-",
+      "prefixHint": "Optional, up to 10 characters: letters, digits and - / . _",
+      "next": "Next number",
+      "nextHint": "E.g. to continue counting from Excel. Numbers that already exist are skipped.",
+      "preview": "Next work order:",
+      "save": "Save",
+      "saved": "Work order numbering was saved.",
+      "nextIs": "Next number: {{ number }}"
+    },
+    "statuses": {
+      "title": "Work order statuses",
+      "intro": "The order is the one the status selector shows. The stage tells the app what a status means.",
+      "new": "New status",
+      "archivedTitle": "Archived",
+      "newTitle": "New status",
+      "editTitle": "Edit status",
+      "name": "Name",
+      "namePlaceholder": "Status name",
+      "stage": "Stage",
+      "stageHint": "The dashboard and closing work orders go by stages, not names.",
+      "color": "Color",
+      "preview": "Preview:",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The status was saved.",
+      "archived": "The status was archived.",
+      "restored": "The status was restored.",
+      "stages": {
+        "received": {
+          "name": "Received",
+          "hint": "New work orders get the first such status."
+        },
+        "in_progress": {
+          "name": "In progress",
+          "hint": "Diagnosis or repair."
+        },
+        "waiting_for_parts": {
+          "name": "Waiting for parts",
+          "hint": "Shown on the dashboard."
+        },
+        "waiting_for_client": {
+          "name": "Waiting for the client",
+          "hint": "E.g. their approval or answer."
+        },
+        "done": {
+          "name": "Done",
+          "hint": "Ready for pickup."
+        },
+        "picked_up": {
+          "name": "Picked up",
+          "hint": "Closes the work order."
+        },
+        "cancelled": {
+          "name": "Cancelled",
+          "hint": "Closes the work order."
+        }
+      },
+      "colors": {
+        "sky": "Blue",
+        "violet": "Violet",
+        "amber": "Yellow",
+        "orange": "Orange",
+        "emerald": "Green",
+        "teal": "Teal",
+        "red": "Red",
+        "slate": "Gray"
+      }
+    },
+    "assetTypes": {
+      "title": "Tool types",
+      "intro": "In the order the tool's type selector shows them.",
+      "new": "New type",
+      "archivedTitle": "Archived",
+      "newTitle": "New tool type",
+      "editTitle": "Edit tool type",
+      "name": "Name",
+      "renameHint": "Tools of this type can be found by the new name right away.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The tool type was saved.",
+      "archived": "The tool type was archived.",
+      "restored": "The tool type was restored."
+    },
+    "fields": {
+      "title": "Additional tool fields",
+      "intro": "Fields filled in on a tool, besides the brand, model and serial number.",
+      "new": "New field",
+      "empty": "No additional fields.",
+      "archivedTitle": "Archived",
+      "newTitle": "New field",
+      "editTitle": "Edit field",
+      "label": "Name",
+      "type": "Field type",
+      "typeHint": "It can't be changed later.",
+      "typeFixed": "The type doesn't change: values already entered have to fit it.",
+      "options": "Options",
+      "optionsHint": "One option per line. A tool keeps an option that's removed later.",
+      "appliesTo": "Applies to",
+      "allTypes": "All types",
+      "requiredLabel": "Required",
+      "searchableLabel": "Searchable",
+      "searchableHint": "Tools can be found by this field's value too.",
+      "required": "required",
+      "searchable": "searchable",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The field was saved.",
+      "archived": "The field was archived.",
+      "restored": "The field was restored.",
+      "types": {
+        "text": "Text",
+        "number": "Number",
+        "date": "Date",
+        "select": "Choice from a list",
+        "checkbox": "Checkbox"
+      }
+    },
+    "users": {
+      "title": "Users",
+      "intro": "Who signs in, and what they may do.",
+      "new": "New user",
+      "you": "you",
+      "active": "Active",
+      "deactivated": "Deactivated",
+      "columns": {
+        "name": "Full name",
+        "login": "Sign-in",
+        "role": "Role",
+        "status": "Status"
+      },
+      "newTitle": "New user",
+      "editTitle": "Edit user",
+      "name": "Full name",
+      "username": "Username",
+      "email": "Email",
+      "loginHint": "To sign in: a username, an email, or both.",
+      "loginMissing": "Enter a username or an email.",
+      "role": "Role",
+      "password": "Password",
+      "passwordHint": "At least 8 characters. They can change it after signing in.",
+      "newPassword": "New password",
+      "newPasswordHint": "Leave it empty to keep the current one. A new password signs the user out everywhere.",
+      "selfHint": "You change your own password from the user menu, top right.",
+      "activeLabel": "Can sign in",
+      "activeHint": "A deactivated user can't sign in, and stays recorded on work orders.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "The user was saved.",
+      "roles": {
+        "owner": {
+          "name": "Owner",
+          "hint": "Everything, including settings and users."
+        },
+        "manager": {
+          "name": "Manager",
+          "hint": "Everything except settings and users."
+        },
+        "front_desk": {
+          "name": "Front desk",
+          "hint": "Clients, tools and work orders, including intake."
+        },
+        "technician": {
+          "name": "Technician",
+          "hint": "Work on work orders, and tool details."
+        },
+        "accountant": {
+          "name": "Accountant",
+          "hint": "View only."
+        }
+      }
+    },
+    "diagnosticFee": {
+      "title": "Diagnostics",
+      "intro": "Charged on a work order without parts or labor, and it can be switched on or off on each work order. New work orders get the price in force when they're taken in.",
+      "enabled": "We charge for diagnostics",
+      "price": "Diagnostic fee",
+      "save": "Save",
+      "saved": "Diagnostic fee saved."
+    },
+    "intakeSlip": {
+      "title": "Intake slip",
+      "intro": "The client gets it when they leave a tool. This text is printed above the signatures.",
+      "terms": "Terms",
+      "termsHint": "E.g. how long an unclaimed tool is kept, and the warranty on repairs.",
+      "save": "Save",
+      "saved": "Intake slip saved."
+    }
+  }
+}

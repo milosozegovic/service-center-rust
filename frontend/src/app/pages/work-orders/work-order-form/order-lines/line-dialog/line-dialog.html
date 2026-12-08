@@ -1,0 +1,141 @@
+<p-dialog
+  *transloco="let t; prefix: 'workOrders.lines'"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)] sm:w-[34rem]"
+  [modal]="true"
+  [draggable]="false"
+  [visible]="visible()"
+  [header]="
+    line()
+      ? kind() === 'part'
+        ? t('editPart')
+        : t('editLabor')
+      : kind() === 'part'
+        ? t('addPart')
+        : t('addLabor')
+  "
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    @if (kind() === 'part') {
+      @if (line()?.item; as current) {
+        <p class="m-0">
+          <span class="font-medium">{{ current.name }}</span>
+          @if (current.part_number) {
+            <span class="font-mono text-muted-color"> · {{ current.part_number }}</span>
+          }
+        </p>
+      } @else {
+        <div class="flex flex-col gap-2">
+          <label for="line-item">{{ t('item') }}</label>
+          <p-autocomplete
+            formControlName="item"
+            optionLabel="name"
+            appendTo="body"
+            fluid
+            inputId="line-item"
+            [suggestions]="suggestions()"
+            [delay]="250"
+            [showEmptyMessage]="true"
+            [emptyMessage]="t('noItems')"
+            [placeholder]="t('itemSearch')"
+            [invalid]="form.controls.item.touched && form.controls.item.invalid"
+            (completeMethod)="search($event)"
+            (onSelect)="chosen($event.value)"
+          >
+            <ng-template #item let-item>
+              <div class="flex w-full items-center justify-between gap-3">
+                <span class="flex min-w-0 flex-col">
+                  <span>{{ item.name }}</span>
+                  <span class="text-sm text-muted-color">
+                    {{ item.manufacturer }}{{ item.manufacturer && item.part_number ? ' · ' : ''
+                    }}<span class="font-mono">{{ item.part_number }}</span>
+                  </span>
+                </span>
+                <span class="shrink-0 text-sm whitespace-nowrap text-muted-color">
+                  {{ +item.stock - +item.reserved | number: '1.0-3' }} {{ item.unit | label }}
+                </span>
+              </div>
+            </ng-template>
+          </p-autocomplete>
+          <app-field-error [control]="form.controls.item" />
+          @if (available() !== undefined) {
+            <small class="text-muted-color">
+              {{ t('available', { quantity: (available() | number: '1.0-3'), unit: unit() }) }}
+            </small>
+          }
+        </div>
+      }
+    } @else {
+      <div class="flex flex-col gap-2">
+        <label for="line-description">{{ t('description') }}</label>
+        <textarea
+          pTextarea
+          id="line-description"
+          formControlName="description"
+          rows="2"
+          fluid
+          [autoResize]="true"
+          [placeholder]="t('descriptionHint')"
+          [invalid]="form.controls.description.touched && form.controls.description.invalid"
+        ></textarea>
+        <app-field-error [control]="form.controls.description" />
+      </div>
+    }
+
+    <div class="flex flex-col gap-2 sm:w-1/2 sm:pr-1.5">
+      <label for="line-quantity">{{ t('quantity') }}</label>
+      <p-inputnumber
+        inputId="line-quantity"
+        formControlName="quantity"
+        mode="decimal"
+        fluid
+        [locale]="locale"
+        [maxFractionDigits]="3"
+        [min]="0"
+        [max]="1000000"
+        [suffix]="unit() ? ' ' + unit() : ''"
+        [invalid]="form.controls.quantity.touched && form.controls.quantity.invalid"
+      />
+      @if (kind() === 'labor') {
+        <small class="text-muted-color">{{ t('quantityHint') }}</small>
+      }
+      <app-field-error [control]="form.controls.quantity" />
+    </div>
+
+    @if (short()) {
+      <p-message severity="warn" icon="pi pi-exclamation-triangle">{{ t('short') }}</p-message>
+    }
+
+    <app-price-fields
+      idPrefix="line-"
+      [controls]="form.controls"
+      [label]="t('unitPrice')"
+      [vatRate]="vatRate()"
+    />
+
+    @if (kind() === 'part') {
+      <div class="flex flex-col gap-3">
+        <div class="flex items-center gap-2">
+          <p-checkbox inputId="line-ordered" formControlName="ordered" [binary]="true" />
+          <label for="line-ordered">{{ t('orderedLabel') }}</label>
+        </div>
+        @if (value().ordered) {
+          <div class="flex flex-col gap-2 sm:w-1/2 sm:pr-1.5">
+            <label for="line-expected">{{ t('expectedOn') }}</label>
+            <input pInputText type="date" id="line-expected" formControlName="expected_on" fluid />
+            <app-field-error [control]="form.controls.expected_on" />
+          </div>
+          @if (line()?.arrived_at) {
+            <small class="text-muted-color">{{ t('arrivedHint') }}</small>
+          }
+        }
+      </div>
+    }
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+    </div>
+  </form>
+</p-dialog>

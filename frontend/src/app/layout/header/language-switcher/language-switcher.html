@@ -1,0 +1,17 @@
+@if (languages.length > 1) {
+  <button
+    *transloco="let t; prefix: 'layout.header'"
+    pButton
+    type="button"
+    text
+    severity="secondary"
+    aria-haspopup="true"
+    [attr.aria-label]="t('language', { name })"
+    [disabled]="saving()"
+    (click)="menu.toggle($event)"
+  >
+    <i class="pi pi-globe"></i>
+    <span class="hidden sm:inline">{{ name }}</span>
+  </button>
+  <p-menu #menu appendTo="body" [model]="languages" [popup]="true" />
+}

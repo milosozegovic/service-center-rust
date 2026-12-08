@@ -1,0 +1,150 @@
+<div
+  *transloco="let t; prefix: 'inventory.items'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-3 sm:p-4 dark:bg-surface-900"
+>
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <p-iconfield class="w-full sm:max-w-md">
+      <p-inputicon class="pi pi-search" />
+      <input
+        pInputText
+        type="search"
+        fluid
+        [formControl]="searchControl"
+        [placeholder]="t('search')"
+        [attr.aria-label]="t('search')"
+      />
+    </p-iconfield>
+    @if (auth.can('inventory.update')) {
+      <div class="flex flex-wrap gap-2 sm:ml-auto">
+        <a pButton outlined severity="secondary" routerLink="../receipts/new">
+          <i class="pi pi-download"></i>
+          {{ t('receive') }}
+        </a>
+        <a pButton routerLink="new">
+          <i class="pi pi-plus"></i>
+          {{ t('new') }}
+        </a>
+      </div>
+    }
+  </div>
+
+  <div class="grid grid-cols-2 items-center gap-3 sm:flex sm:flex-wrap">
+    @if (categoryOptions().length) {
+      <p-select
+        class="w-full sm:w-56"
+        optionLabel="label"
+        optionValue="value"
+        [ariaLabel]="t('category')"
+        [options]="categoryOptions()"
+        [placeholder]="t('allCategories')"
+        [showClear]="true"
+        [ngModel]="category() ?? null"
+        (ngModelChange)="filter('category', $event)"
+      />
+    }
+    @if (locationOptions().length > 1) {
+      <p-select
+        class="w-full sm:w-56"
+        optionLabel="label"
+        optionValue="value"
+        [ariaLabel]="t('location')"
+        [options]="locationOptions()"
+        [placeholder]="t('allLocations')"
+        [showClear]="true"
+        [ngModel]="location() ?? null"
+        (ngModelChange)="filter('location', $event)"
+      />
+    }
+    <div class="col-span-2 flex items-center gap-2">
+      <p-checkbox
+        inputId="in-stock"
+        [binary]="true"
+        [ngModel]="stock()"
+        (ngModelChange)="onlyInStock($event)"
+      />
+      <label for="in-stock" class="whitespace-nowrap">{{ t('inStock') }}</label>
+    </div>
+  </div>
+
+  <p-table
+    [value]="result()?.data ?? []"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [rowHover]="true"
+    [showGridlines]="true"
+    [loading]="items.isLoading()"
+    [paginator]="(result()?.meta?.total ?? 0) > rows"
+    [rows]="rows"
+    [totalRecords]="result()?.meta?.total ?? 0"
+    [first]="(page() - 1) * rows"
+    [sortField]="sort().replace('-', '')"
+    [sortOrder]="sort().startsWith('-') ? -1 : 1"
+    (onLazyLoad)="load($event)"
+  >
+    <ng-template #header>
+      <tr>
+        <th class="hidden whitespace-nowrap sm:table-cell" pSortableColumn="manufacturer">
+          {{ t('columns.manufacturer') }} <p-sort-icon field="manufacturer" />
+        </th>
+        <th class="hidden whitespace-nowrap sm:table-cell" pSortableColumn="part_number">
+          {{ t('columns.partNumber') }} <p-sort-icon field="part_number" />
+        </th>
+        <th pSortableColumn="name">{{ t('columns.name') }} <p-sort-icon field="name" /></th>
+        <th class="hidden xl:table-cell">{{ t('columns.sku') }}</th>
+        <th class="hidden xl:table-cell">{{ t('columns.category') }}</th>
+        <th class="text-right whitespace-nowrap" pSortableColumn="stock">
+          {{ t('columns.stock') }} <p-sort-icon field="stock" />
+        </th>
+        <th class="hidden text-right md:table-cell">
+          {{ vat().payer ? t('columns.priceGross') : t('columns.price') }}
+        </th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-item>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(item.id)">
+        <td class="hidden sm:table-cell">{{ item.manufacturer }}</td>
+        <td class="hidden font-mono text-sm whitespace-nowrap sm:table-cell">
+          {{ item.part_number }}
+        </td>
+        <td>
+          <a class="flex flex-col" [routerLink]="[item.id]" (click)="$event.stopPropagation()">
+            <span class="font-medium">{{ item.name }}</span>
+            <span class="text-sm text-muted-color sm:hidden">
+              {{ item.manufacturer ? item.manufacturer + ' · ' : ''
+              }}<span class="font-mono">{{ item.part_number }}</span>
+            </span>
+          </a>
+        </td>
+        <td class="hidden font-mono text-sm xl:table-cell">{{ item.sku }}</td>
+        <td class="hidden xl:table-cell">{{ item.category | label }}</td>
+        <td class="text-right whitespace-nowrap">
+          <span [class.text-red-500]="+item.stock < 0">
+            {{ item.stock | number: '1.0-3' }}
+            <span class="text-muted-color">{{ item.unit | label }}</span>
+          </span>
+          @if (+item.reserved > 0) {
+            <span class="block text-sm text-muted-color">
+              {{ t('reserved', { quantity: (item.reserved | number: '1.0-3') }) }}
+            </span>
+          }
+        </td>
+        <td class="hidden text-right whitespace-nowrap md:table-cell">
+          {{ item.price_gross | currency }}
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="7" class="text-muted-color">
+          @if (!items.isLoading()) {
+            {{ filtered() ? t('emptySearch') : t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  @if (result(); as result) {
+    <p class="m-0 text-sm text-muted-color">{{ t('total', { count: result.meta.total }) }}</p>
+  }
+</div>

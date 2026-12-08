@@ -1,0 +1,26 @@
+<section
+  *transloco="let t; prefix: 'settings.diagnosticFee'"
+  class="rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+  <p class="m-0 mb-5 text-muted-color">{{ t('intro') }}</p>
+
+  @if (fee.hasValue()) {
+    <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+      <div class="flex items-center gap-2">
+        <p-checkbox inputId="fee-enabled" formControlName="enabled" [binary]="true" />
+        <label for="fee-enabled">{{ t('enabled') }}</label>
+      </div>
+
+      @if (enabled()) {
+        <app-price-fields idPrefix="fee-" [controls]="form.controls" [label]="t('price')" />
+      }
+
+      <div>
+        <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      </div>
+    </form>
+  } @else {
+    <p-skeleton height="8rem" />
+  }
+</section>

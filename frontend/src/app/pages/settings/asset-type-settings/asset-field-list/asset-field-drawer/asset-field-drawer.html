@@ -1,0 +1,89 @@
+<p-drawer
+  *transloco="let t; prefix: 'settings.fields'"
+  position="right"
+  appendTo="body"
+  styleClass="w-full! sm:w-[30rem]!"
+  [visible]="visible()"
+  [header]="field() ? t('editTitle') : t('newTitle')"
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex flex-col gap-2">
+      <label for="field-label">{{ t('label') }}</label>
+      <input
+        pInputText
+        id="field-label"
+        formControlName="label"
+        fluid
+        [invalid]="invalid('label')"
+      />
+      <app-field-error [control]="form.controls.label" />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="field-type">{{ t('type') }}</label>
+      <p-select
+        inputId="field-type"
+        formControlName="type"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        fluid
+        [options]="typeOptions"
+      />
+      <small class="text-muted-color">{{ field() ? t('typeFixed') : t('typeHint') }}</small>
+    </div>
+
+    @if (isSelect()) {
+      <div class="flex flex-col gap-2">
+        <label for="field-options">{{ t('options') }}</label>
+        <textarea
+          pTextarea
+          id="field-options"
+          formControlName="options"
+          rows="5"
+          fluid
+          aria-describedby="field-options-hint"
+          [autoResize]="true"
+          [invalid]="invalid('options')"
+        ></textarea>
+        <small id="field-options-hint" class="text-muted-color">{{ t('optionsHint') }}</small>
+        <app-field-error [control]="form.controls.options" />
+      </div>
+    }
+
+    <div class="flex flex-col gap-2">
+      <label for="field-applies-to">{{ t('appliesTo') }}</label>
+      <p-select
+        inputId="field-applies-to"
+        formControlName="asset_type_id"
+        optionLabel="label"
+        optionValue="value"
+        appendTo="body"
+        fluid
+        [options]="appliesToOptions()"
+      />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <div class="flex items-center gap-2">
+        <p-checkbox inputId="field-required" formControlName="required" [binary]="true" />
+        <label for="field-required">{{ t('requiredLabel') }}</label>
+      </div>
+      @if (canSearch()) {
+        <div class="flex items-start gap-2">
+          <p-checkbox inputId="field-searchable" formControlName="searchable" [binary]="true" />
+          <label for="field-searchable" class="flex flex-col">
+            {{ t('searchableLabel') }}
+            <small class="text-muted-color">{{ t('searchableHint') }}</small>
+          </label>
+        </div>
+      }
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+    </div>
+  </form>
+</p-drawer>

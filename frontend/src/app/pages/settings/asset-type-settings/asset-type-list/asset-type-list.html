@@ -1,0 +1,57 @@
+<section
+  *transloco="let t; prefix: 'settings.assetTypes'"
+  class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+      <p class="m-0 text-muted-color">{{ t('intro') }}</p>
+    </div>
+    <button pButton type="button" (click)="editing.set(null)">
+      <i class="pi pi-plus"></i>
+      {{ t('new') }}
+    </button>
+  </div>
+
+  @if (list().loading()) {
+    <p-skeleton height="16rem" />
+  } @else {
+    <ul class="m-0 flex list-none flex-col p-0">
+      @for (type of list().active(); track type.id; let i = $index, first = $first, last = $last) {
+        <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-1.5">
+          <span class="min-w-0 flex-1">{{ type.name | label }}</span>
+          <app-row-actions
+            [name]="label(type.name)"
+            [first]="first"
+            [last]="last"
+            [busy]="list().busy()"
+            (move)="list().move(i, $event)"
+            (edit)="editing.set(type)"
+            (archive)="setArchived(type, true)"
+          />
+        </li>
+      }
+    </ul>
+
+    @if (list().archived().length) {
+      <div class="flex flex-col gap-1">
+        <h3 class="m-0 text-sm font-medium text-muted-color">{{ t('archivedTitle') }}</h3>
+        <ul class="m-0 flex list-none flex-col p-0">
+          @for (type of list().archived(); track type.id) {
+            <li class="border-t border-surface first:border-t-0 flex items-center gap-3 py-1.5">
+              <span class="min-w-0 flex-1 text-muted-color">{{ type.name | label }}</span>
+              <app-row-actions
+                [name]="label(type.name)"
+                [archived]="true"
+                [busy]="list().busy()"
+                (restore)="setArchived(type, false)"
+              />
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  }
+
+  <app-asset-type-dialog [(type)]="editing" (saved)="list().put($event)" />
+</section>

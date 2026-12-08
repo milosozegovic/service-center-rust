@@ -1,0 +1,96 @@
+<p-dialog
+  *transloco="let t; prefix: 'inventory.adjustment'"
+  appendTo="body"
+  styleClass="w-[calc(100vw-2rem)] sm:w-[32rem]"
+  [modal]="true"
+  [draggable]="false"
+  [visible]="visible()"
+  [header]="t('title')"
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <p class="m-0 font-medium">{{ item().name }}</p>
+
+    @if (perLocation()) {
+      <div class="flex flex-col gap-2">
+        <label for="adjustment-location">{{ t('location') }}</label>
+        <p-select
+          inputId="adjustment-location"
+          formControlName="location_id"
+          optionLabel="label"
+          optionValue="value"
+          fluid
+          [options]="locationOptions()"
+        />
+        <app-field-error [control]="form.controls.location_id" />
+      </div>
+    }
+
+    <p class="m-0 text-muted-color">
+      {{ t('current') }}:
+      <span class="font-medium text-color">{{ current() | number: '1.0-3' }}</span>
+      {{ item().unit | label }}
+    </p>
+
+    <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+      <legend class="mb-2 p-0">{{ t('reason') }}</legend>
+      @for (reason of reasons; track reason) {
+        <div class="flex items-center gap-2">
+          <p-radiobutton
+            formControlName="reason"
+            [inputId]="'adjustment-reason-' + reason"
+            [value]="reason"
+          />
+          <label [for]="'adjustment-reason-' + reason">{{ t('reasons.' + reason) }}</label>
+        </div>
+      }
+    </fieldset>
+
+    <div class="flex flex-col gap-2">
+      <label for="adjustment-quantity">{{ t('quantity.' + reason()) }}</label>
+      <p-inputnumber
+        inputId="adjustment-quantity"
+        formControlName="quantity"
+        mode="decimal"
+        fluid
+        [locale]="locale"
+        [maxFractionDigits]="3"
+        [min]="reason() === 'other' ? -1000000 : 0"
+        [max]="1000000"
+        [suffix]="' ' + (item().unit | label)"
+        [invalid]="form.controls.quantity.touched && form.controls.quantity.invalid"
+      />
+      @if (reason() === 'other') {
+        <small class="text-muted-color">{{ t('otherHint') }}</small>
+      }
+      @if (countChange(); as change) {
+        <small class="text-muted-color">
+          {{ t('change') }}: {{ change > 0 ? '+' : '' }}{{ change | number: '1.0-3' }}
+          {{ item().unit | label }}
+        </small>
+      }
+      <app-field-error [control]="form.controls.quantity" />
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label for="adjustment-note">{{
+        reason() === 'other' ? t('noteRequired') : t('note')
+      }}</label>
+      <textarea
+        pTextarea
+        id="adjustment-note"
+        formControlName="note"
+        rows="2"
+        fluid
+        [autoResize]="true"
+        [invalid]="form.controls.note.touched && form.controls.note.invalid"
+      ></textarea>
+      <app-field-error [control]="form.controls.note" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+    </div>
+  </form>
+</p-dialog>

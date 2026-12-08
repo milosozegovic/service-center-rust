@@ -1,0 +1,20 @@
+# Rust
+/target
+
+# Local environment
+.env
+.env.backup
+.env.production
+/.cargo/config.local.toml
+
+# Release packages
+/release
+
+# Editors and OS
+*.log
+.DS_Store
+Thumbs.db
+/.cursor
+/.idea
+/.vscode
+/.zed

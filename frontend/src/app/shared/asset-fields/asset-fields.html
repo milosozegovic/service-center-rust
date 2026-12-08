@@ -1,0 +1,76 @@
+<div *transloco="let t; prefix: 'assets.form'" class="flex flex-col gap-5" [formGroup]="form()">
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'type'">{{ t('type') }}</label>
+    <p-select
+      formControlName="asset_type_id"
+      optionLabel="label"
+      optionValue="value"
+      fluid
+      [inputId]="idPrefix() + 'type'"
+      [options]="typeOptions()"
+      [placeholder]="t('choose')"
+      [invalid]="invalid('asset_type_id')"
+    />
+    <app-field-error [control]="form().controls.asset_type_id" />
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'brand'">{{ t('brand') }}</label>
+      <input
+        pInputText
+        formControlName="brand"
+        fluid
+        [id]="idPrefix() + 'brand'"
+        [invalid]="invalid('brand')"
+      />
+      <app-field-error [control]="form().controls.brand" />
+    </div>
+    <div class="flex flex-col gap-2">
+      <label [for]="idPrefix() + 'model'">{{ t('model') }}</label>
+      <input
+        pInputText
+        formControlName="model"
+        fluid
+        [id]="idPrefix() + 'model'"
+        [invalid]="invalid('model')"
+      />
+      <app-field-error [control]="form().controls.model" />
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'identifier'">{{ t('identifier') }}</label>
+    <input
+      pInputText
+      formControlName="identifier"
+      class="font-mono"
+      fluid
+      [id]="idPrefix() + 'identifier'"
+      [invalid]="invalid('identifier')"
+    />
+    <app-field-error [control]="form().controls.identifier" />
+  </div>
+
+  @if (activeFields().length) {
+    <app-custom-fields
+      [fields]="activeFields()"
+      [group]="form().controls.custom_fields"
+      [idPrefix]="idPrefix()"
+    />
+  }
+
+  <div class="flex flex-col gap-2">
+    <label [for]="idPrefix() + 'notes'">{{ t('notes') }}</label>
+    <textarea
+      pTextarea
+      formControlName="notes"
+      rows="3"
+      fluid
+      [id]="idPrefix() + 'notes'"
+      [autoResize]="true"
+      [invalid]="invalid('notes')"
+    ></textarea>
+    <app-field-error [control]="form().controls.notes" />
+  </div>
+</div>

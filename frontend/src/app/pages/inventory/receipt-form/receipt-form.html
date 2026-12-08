@@ -1,0 +1,254 @@
+<div *transloco="let t; prefix: 'inventory.receipt'" class="flex flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      severity="secondary"
+      [attr.aria-label]="t('back')"
+      (click)="leave()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <h2 class="m-0 text-xl font-semibold">{{ t('newTitle') }}</h2>
+  </div>
+
+  <form
+    class="flex flex-col gap-5 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+    novalidate
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <div class="grid gap-5 md:grid-cols-2">
+      @if (locationOptions().length > 1) {
+        <div class="flex flex-col gap-2">
+          <label for="location">{{ t('location') }}</label>
+          <p-select
+            inputId="location"
+            formControlName="location_id"
+            optionLabel="label"
+            optionValue="value"
+            fluid
+            [options]="locationOptions()"
+          />
+          <app-field-error [control]="form.controls.location_id" />
+        </div>
+      }
+      <div class="flex flex-col gap-2">
+        <label for="supplier">{{ t('supplier') }}</label>
+        <div class="flex gap-2">
+          <p-select
+            inputId="supplier"
+            formControlName="supplier_id"
+            optionLabel="label"
+            optionValue="value"
+            class="min-w-0 flex-1"
+            fluid
+            [options]="supplierOptions()"
+            [filter]="true"
+            [showClear]="true"
+            [placeholder]="t('noSupplier')"
+          />
+          <button
+            pButton
+            type="button"
+            outlined
+            severity="secondary"
+            class="shrink-0"
+            [attr.aria-label]="t('newSupplier')"
+            (click)="newSupplier.set(null)"
+          >
+            <i class="pi pi-plus"></i>
+            <span class="hidden sm:inline">{{ t('newSupplier') }}</span>
+          </button>
+        </div>
+        <app-field-error [control]="form.controls.supplier_id" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="document-number">{{ t('documentNumber') }}</label>
+        <input
+          pInputText
+          id="document-number"
+          formControlName="document_number"
+          class="font-mono"
+          fluid
+          [invalid]="invalid(form.controls.document_number)"
+        />
+        <small class="text-muted-color">{{ t('documentHint') }}</small>
+        <app-field-error [control]="form.controls.document_number" />
+      </div>
+    </div>
+
+    <fieldset class="m-0 flex min-w-0 flex-col gap-3 border-0 p-0">
+      <legend class="mb-1 p-0 text-lg font-semibold">{{ t('lines') }}</legend>
+      <p class="m-0 mb-2 text-sm text-muted-color">
+        {{ vat().payer ? t('unitCostHintNet') : t('unitCostHint') }}
+      </p>
+
+      <div
+        class="hidden gap-3 text-sm text-muted-color lg:grid lg:grid-cols-[minmax(0,1fr)_10rem_10rem_8rem_2.5rem]"
+        aria-hidden="true"
+      >
+        <span>{{ t('item') }}</span>
+        <span>{{ t('quantity') }}</span>
+        <span>{{ t('unitCost') }}</span>
+        <span class="text-right">{{ t('lineTotal') }}</span>
+      </div>
+
+      @for (line of lines.controls; track line; let index = $index) {
+        <div
+          class="grid gap-3 border-surface lg:grid-cols-[minmax(0,1fr)_10rem_10rem_8rem_2.5rem] lg:items-start lg:border-t-0 lg:pt-0"
+          [class.border-t]="index > 0"
+          [class.pt-3]="index > 0"
+          [formGroup]="line"
+        >
+          <div class="flex flex-col gap-1">
+            <label class="text-sm text-muted-color lg:sr-only" [for]="'line-item-' + index">
+              {{ t('item') }}
+            </label>
+            <div class="flex gap-2">
+              <p-autocomplete
+                class="min-w-0 flex-1"
+                formControlName="item"
+                optionLabel="name"
+                fluid
+                [inputId]="'line-item-' + index"
+                [suggestions]="suggestions()"
+                [delay]="250"
+                [showEmptyMessage]="true"
+                [emptyMessage]="t('noItems')"
+                [placeholder]="t('itemSearch')"
+                [invalid]="invalid(line.controls.item)"
+                (completeMethod)="search($event)"
+              >
+                <ng-template #item let-item>
+                  <div class="flex flex-col">
+                    <span>{{ item.name }}</span>
+                    <span class="text-sm text-muted-color">
+                      {{ item.manufacturer }}{{ item.manufacturer && item.part_number ? ' · ' : ''
+                      }}<span class="font-mono">{{ item.part_number }}</span>
+                    </span>
+                  </div>
+                </ng-template>
+              </p-autocomplete>
+              <button
+                pButton
+                type="button"
+                outlined
+                iconOnly
+                severity="secondary"
+                class="shrink-0"
+                [attr.aria-label]="t('newItem')"
+                (click)="newItem(index)"
+              >
+                <i class="pi pi-plus"></i>
+              </button>
+            </div>
+            <app-field-error [control]="line.controls.item" />
+          </div>
+          <div class="grid grid-cols-2 gap-3 lg:contents">
+            <div class="flex flex-col gap-1">
+              <label class="text-sm text-muted-color lg:sr-only" [for]="'line-quantity-' + index">
+                {{ t('quantity') }}
+              </label>
+              <p-inputnumber
+                formControlName="quantity"
+                mode="decimal"
+                fluid
+                [inputId]="'line-quantity-' + index"
+                [locale]="locale"
+                [maxFractionDigits]="3"
+                [min]="0"
+                [max]="1000000"
+                [suffix]="unitOf(line) ? ' ' + unitOf(line) : ''"
+                [invalid]="invalid(line.controls.quantity)"
+              />
+              <app-field-error [control]="line.controls.quantity" />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="text-sm text-muted-color lg:sr-only" [for]="'line-cost-' + index">
+                {{ t('unitCost') }}
+              </label>
+              <p-inputnumber
+                formControlName="unit_cost"
+                mode="decimal"
+                fluid
+                [inputId]="'line-cost-' + index"
+                [locale]="locale"
+                [minFractionDigits]="2"
+                [maxFractionDigits]="2"
+                [min]="0"
+                [suffix]="' ' + currency"
+                [invalid]="invalid(line.controls.unit_cost)"
+              />
+              <app-field-error [control]="line.controls.unit_cost" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 lg:contents">
+            <span class="text-right whitespace-nowrap lg:py-2">
+              <span class="text-sm text-muted-color lg:hidden">{{ t('lineTotal') }}: </span>
+              {{ lineTotals()[index] === null ? '—' : (lineTotals()[index] | currency) }}
+            </span>
+            <button
+              pButton
+              type="button"
+              iconOnly
+              text
+              rounded
+              severity="secondary"
+              [attr.aria-label]="t('removeLine')"
+              (click)="removeLine(index)"
+            >
+              <i class="pi pi-times"></i>
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (noLines()) {
+        <p-message severity="error" size="small" variant="simple">{{ t('noLines') }}</p-message>
+      }
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-surface pt-3">
+        <button pButton type="button" outlined severity="secondary" (click)="addLine()">
+          <i class="pi pi-plus"></i>
+          {{ t('addLine') }}
+        </button>
+        <span class="text-lg">
+          {{ vat().payer ? t('totalNet') : t('total') }}:
+          <span class="font-semibold">{{ total() | currency }}</span>
+        </span>
+      </div>
+    </fieldset>
+
+    <div class="flex flex-col gap-2">
+      <label for="receipt-notes">{{ t('notes') }}</label>
+      <textarea
+        pTextarea
+        id="receipt-notes"
+        formControlName="notes"
+        rows="2"
+        fluid
+        [autoResize]="true"
+        [invalid]="invalid(form.controls.notes)"
+      ></textarea>
+      <app-field-error [control]="form.controls.notes" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <button pButton type="button" text severity="secondary" (click)="leave()">
+        {{ t('cancel') }}
+      </button>
+    </div>
+  </form>
+
+  <app-item-drawer
+    [visible]="drawerOpen()"
+    [name]="typedName()"
+    (visibleChange)="drawerVisible($event)"
+    (created)="itemCreated($event)"
+  />
+  <app-supplier-dialog [(supplier)]="newSupplier" (saved)="supplierCreated($event)" />
+</div>

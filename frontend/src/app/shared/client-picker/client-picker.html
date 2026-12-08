@@ -1,0 +1,43 @@
+<div *transloco="let t; prefix: 'assets.form'" class="flex gap-2">
+  <p-autocomplete
+    class="min-w-0 flex-1"
+    optionLabel="name"
+    fluid
+    [formControl]="control()"
+    [inputId]="inputId()"
+    [invalid]="invalid()"
+    [suggestions]="suggestions()"
+    [delay]="250"
+    [showEmptyMessage]="true"
+    [emptyMessage]="t('noClients')"
+    [placeholder]="t('ownerSearch')"
+    (completeMethod)="search($event)"
+  >
+    <ng-template #item let-client>
+      <div class="flex flex-col">
+        <span>{{ client.name }}</span>
+        @if (client.phone || client.city) {
+          <span class="text-sm text-muted-color">
+            {{ client.phone }}{{ client.phone && client.city ? ' · ' : '' }}{{ client.city }}
+          </span>
+        }
+      </div>
+    </ng-template>
+  </p-autocomplete>
+  @if (allowCreate() && auth.can('clients.create')) {
+    <button
+      pButton
+      type="button"
+      outlined
+      severity="secondary"
+      class="shrink-0"
+      [attr.aria-label]="t('newClient')"
+      (click)="addClient()"
+    >
+      <i class="pi pi-user-plus"></i>
+      <span class="hidden sm:inline">{{ t('newClient') }}</span>
+    </button>
+  }
+</div>
+
+<app-client-drawer [(visible)]="drawerOpen" [name]="typedName()" (created)="select($event)" />

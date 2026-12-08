@@ -1,0 +1,109 @@
+<div *transloco="let t; prefix: 'assets'" class="mx-auto flex max-w-3xl flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      severity="secondary"
+      [attr.aria-label]="t('form.back')"
+      (click)="leave()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <div class="min-w-0">
+      <h1 class="m-0 truncate text-2xl font-semibold">
+        {{ isNew() ? t('form.newTitle') : title() }}
+      </h1>
+      @if (loaded(); as asset) {
+        <p class="m-0 text-muted-color">{{ asset.type?.name | label }}</p>
+      }
+    </div>
+  </div>
+
+  @if (isNew() || loaded()) {
+    <form
+      class="flex flex-col gap-5 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+      novalidate
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @if (!canSave()) {
+        <p-message severity="secondary" icon="pi pi-lock">{{ t('form.readOnly') }}</p-message>
+      }
+
+      <div class="flex flex-col gap-2">
+        <label for="owner">{{ t('form.owner') }}</label>
+        <app-client-picker
+          inputId="owner"
+          [control]="owner"
+          [invalid]="ownerInvalid()"
+          [allowCreate]="canSave()"
+        />
+        @if (!isNew() && canSave()) {
+          <small class="text-muted-color">{{ t('form.ownerHint') }}</small>
+        }
+        <app-field-error [control]="owner" />
+      </div>
+
+      <app-asset-fields
+        [form]="form"
+        [saved]="loaded()?.custom_fields ?? {}"
+        [readOnly]="!canSave()"
+      />
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (canSave()) {
+          <p-button
+            type="submit"
+            icon="pi pi-check"
+            [label]="t('form.save')"
+            [loading]="saving()"
+          />
+        }
+        <button pButton type="button" text severity="secondary" (click)="leave()">
+          {{ canSave() ? t('form.cancel') : t('form.back') }}
+        </button>
+        @if (canArchive()) {
+          <p-button
+            class="ml-auto"
+            icon="pi pi-trash"
+            severity="danger"
+            text
+            [label]="t('form.archive')"
+            (onClick)="archive()"
+          />
+        }
+      </div>
+    </form>
+
+    @if (loaded(); as asset) {
+      @if (auth.can('work_orders.view')) {
+        <app-asset-work-orders [assetId]="asset.id" [clientId]="asset.client_id" />
+      }
+    }
+
+    @if (loaded()?.owner_changes; as changes) {
+      @if (changes.length) {
+        <section
+          class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+        >
+          <h2 class="m-0 text-lg font-semibold">{{ t('form.history') }}</h2>
+          <ul class="m-0 flex list-none flex-col gap-2 p-0">
+            @for (change of changes; track $index) {
+              <li class="flex flex-wrap gap-x-2">
+                <span class="text-muted-color">{{ change.created_at | date: 'mediumDate' }}</span>
+                <span>{{ change.from.name }} → {{ change.to.name }}</span>
+                @if (change.user) {
+                  <span class="text-muted-color">({{ change.user }})</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  } @else {
+    <p-skeleton height="28rem" />
+  }
+</div>

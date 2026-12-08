@@ -1,0 +1,53 @@
+<header
+  *transloco="let t; prefix: 'layout.header'"
+  class="flex h-16 items-center gap-2 border-b border-surface bg-surface-0 px-2 sm:px-4 dark:bg-surface-900"
+>
+  <button
+    pButton
+    type="button"
+    iconOnly
+    text
+    severity="secondary"
+    class="lg:hidden"
+    aria-controls="main-menu"
+    [attr.aria-expanded]="menuOpen()"
+    [attr.aria-label]="t('toggleMenu')"
+    (click)="menuToggle.emit()"
+  >
+    <i class="pi pi-bars"></i>
+  </button>
+
+  <a routerLink="/" class="flex min-w-0 items-center gap-2">
+    <span
+      class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-contrast"
+    >
+      <i class="pi pi-wrench text-lg"></i>
+    </span>
+    <span class="truncate text-lg font-semibold">{{ businessName() }}</span>
+  </a>
+
+  @if (config.app.env !== 'production') {
+    <p-tag class="hidden sm:inline-flex" severity="warn" [value]="config.app.env" />
+  }
+
+  @if (user(); as user) {
+    <app-language-switcher class="ml-auto" />
+    <button
+      pButton
+      type="button"
+      text
+      severity="secondary"
+      aria-haspopup="true"
+      (click)="actions.toggle($event)"
+    >
+      <p-avatar shape="circle" [label]="initials()" />
+      <span class="sr-only flex-col items-start leading-tight sm:not-sr-only sm:flex">
+        <span class="font-medium text-color">{{ user.name }}</span>
+        <span class="text-sm text-muted-color">{{ user.username ?? user.email }}</span>
+      </span>
+      <i class="pi pi-angle-down text-muted-color"></i>
+    </button>
+    <p-menu #actions appendTo="body" [model]="userActions()" [popup]="true" />
+    <app-change-password [(visible)]="changingPassword" />
+  }
+</header>

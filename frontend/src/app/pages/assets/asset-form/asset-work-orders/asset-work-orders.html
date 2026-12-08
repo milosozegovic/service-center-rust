@@ -1,0 +1,54 @@
+<section
+  *transloco="let t; prefix: 'assets.workOrders'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="m-0 text-lg font-semibold">{{ t('title') }}</h2>
+    @if (auth.can('work_orders.create')) {
+      <a
+        pButton
+        outlined
+        size="small"
+        routerLink="/work-orders/new"
+        [queryParams]="{ client: clientId(), asset: assetId() }"
+      >
+        <i class="pi pi-plus"></i>
+        {{ t('new') }}
+      </a>
+    }
+  </div>
+
+  <p-table
+    [value]="orders.hasValue() ? (orders.value()?.data ?? []) : []"
+    [loading]="orders.isLoading()"
+    [rowHover]="true"
+    [showGridlines]="true"
+  >
+    <ng-template #body let-order>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(order.id)">
+        <td>
+          <a
+            class="font-semibold"
+            [routerLink]="['/work-orders', order.id]"
+            (click)="$event.stopPropagation()"
+            >{{ order.number }}</a
+          >
+        </td>
+        <td class="hidden whitespace-nowrap sm:table-cell">
+          {{ order.created_at | date: 'mediumDate' }}
+        </td>
+        <td>{{ order.fault_description }}</td>
+        <td><app-status-tag [status]="order.status" /></td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4" class="text-muted-color">
+          @if (!orders.isLoading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>

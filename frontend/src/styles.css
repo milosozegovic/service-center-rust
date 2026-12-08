@@ -1,0 +1,41 @@
+/* Tailwind's layers with PrimeNG's between base and utilities, so utilities win over component styles */
+@layer theme, base, primeng, components, utilities;
+
+@import 'tailwindcss';
+@import 'tailwindcss-primeui';
+
+@custom-variant dark (&:where(.app-dark, .app-dark *));
+
+@layer base {
+  body {
+    color: var(--p-text-color);
+  }
+}
+
+@layer components {
+  /* gridlines put the table's right edge on the last cell, which narrow screens hide in many tables */
+  .p-datatable-gridlines .p-datatable-table {
+    border-inline-end: 1px solid var(--p-datatable-body-cell-border-color);
+  }
+
+  .p-datatable-gridlines
+    :is(
+      .p-datatable-thead > tr > th,
+      .p-datatable-tbody > tr > td,
+      .p-datatable-tfoot > tr > td
+    ):last-child {
+    border-inline-end-width: 0;
+  }
+
+  /* below Tailwind's sm, so the work order list, line items and stock history fit a phone without scrolling sideways */
+  @media (width < 40rem) {
+    .p-datatable
+      :is(
+        .p-datatable-thead > tr > th,
+        .p-datatable-tbody > tr > td,
+        .p-datatable-tfoot > tr > td
+      ) {
+      padding-inline: 0.5rem;
+    }
+  }
+}

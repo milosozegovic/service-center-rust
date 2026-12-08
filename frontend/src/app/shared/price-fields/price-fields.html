@@ -1,0 +1,66 @@
+<fieldset
+  *transloco="let t; prefix: 'common.price'"
+  class="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
+>
+  <legend class="mb-2 p-0">{{ label() }}</legend>
+  @if (rate() > 0) {
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-muted-color" [for]="idPrefix() + 'price-net'">
+          {{ t('net') }}
+        </label>
+        <p-inputnumber
+          mode="decimal"
+          fluid
+          [inputId]="idPrefix() + 'price-net'"
+          [formControl]="controls().price_net"
+          [locale]="locale"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          [suffix]="' ' + currency"
+          [invalid]="invalid(controls().price_net)"
+          (onInput)="typedNet($event.value)"
+        />
+        <app-field-error [control]="controls().price_net" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label class="text-sm text-muted-color" [for]="idPrefix() + 'price-gross'">
+          {{ t('gross', { rate: rate() }) }}
+        </label>
+        <p-inputnumber
+          mode="decimal"
+          fluid
+          [inputId]="idPrefix() + 'price-gross'"
+          [formControl]="controls().price_gross"
+          [locale]="locale"
+          [minFractionDigits]="2"
+          [maxFractionDigits]="2"
+          [min]="0"
+          [suffix]="' ' + currency"
+          [invalid]="invalid(controls().price_gross)"
+          (onInput)="typedGross($event.value)"
+        />
+        <app-field-error [control]="controls().price_gross" />
+      </div>
+    </div>
+    <small class="text-muted-color">{{ t('hint') }}</small>
+  } @else {
+    <p-inputnumber
+      mode="decimal"
+      fluid
+      class="sm:max-w-60"
+      [inputId]="idPrefix() + 'price-gross'"
+      [ariaLabel]="label()"
+      [formControl]="controls().price_gross"
+      [locale]="locale"
+      [minFractionDigits]="2"
+      [maxFractionDigits]="2"
+      [min]="0"
+      [suffix]="' ' + currency"
+      [invalid]="invalid(controls().price_gross)"
+      (onInput)="typedGross($event.value)"
+    />
+    <app-field-error [control]="controls().price_gross" />
+  }
+</fieldset>

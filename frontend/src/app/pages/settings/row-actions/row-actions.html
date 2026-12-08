@@ -1,0 +1,78 @@
+<div *transloco="let t; prefix: 'settings.row'" class="flex shrink-0 items-center gap-0.5">
+  @if (archived()) {
+    <button
+      pButton
+      type="button"
+      text
+      size="small"
+      severity="secondary"
+      [disabled]="busy()"
+      [attr.aria-label]="t('restoreName', { name: name() })"
+      (click)="restore.emit()"
+    >
+      <i class="pi pi-replay"></i>
+      {{ t('restore') }}
+    </button>
+  } @else {
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      rounded
+      size="small"
+      severity="secondary"
+      [pTooltip]="t('up')"
+      [disabled]="first() || busy()"
+      [attr.aria-label]="t('upName', { name: name() })"
+      (click)="move.emit(-1)"
+    >
+      <i class="pi pi-arrow-up"></i>
+    </button>
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      rounded
+      size="small"
+      severity="secondary"
+      [pTooltip]="t('down')"
+      [disabled]="last() || busy()"
+      [attr.aria-label]="t('downName', { name: name() })"
+      (click)="move.emit(1)"
+    >
+      <i class="pi pi-arrow-down"></i>
+    </button>
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      rounded
+      size="small"
+      severity="secondary"
+      [pTooltip]="t('edit')"
+      [disabled]="busy()"
+      [attr.aria-label]="t('editName', { name: name() })"
+      (click)="edit.emit()"
+    >
+      <i class="pi pi-pencil"></i>
+    </button>
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      rounded
+      size="small"
+      severity="secondary"
+      [pTooltip]="t('archive')"
+      [disabled]="busy()"
+      [attr.aria-label]="t('archiveName', { name: name() })"
+      (click)="archive.emit()"
+    >
+      <i class="pi pi-eye-slash"></i>
+    </button>
+  }
+</div>

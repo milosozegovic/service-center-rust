@@ -1,0 +1,119 @@
+<section
+  *transloco="let t; prefix: 'inventory.stock'"
+  class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <h3 class="m-0 text-lg font-semibold">{{ t('title') }}</h3>
+
+  @if (perLocation() && levels().length) {
+    <table class="w-full border-collapse text-right">
+      <thead>
+        <tr class="text-sm text-muted-color">
+          <th class="py-1 text-left font-normal">{{ t('location') }}</th>
+          <th class="py-1 font-normal">{{ t('inStock') }}</th>
+          <th class="py-1 font-normal">{{ t('reserved') }}</th>
+          <th class="py-1 font-normal">{{ t('available') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (level of levels(); track level.location_id) {
+          <tr class="border-t border-surface">
+            <td class="py-2 text-left">{{ level.location }}</td>
+            <td class="py-2" [class.text-red-500]="+level.quantity < 0">
+              {{ level.quantity | number: '1.0-3' }}
+            </td>
+            <td class="py-2">{{ level.reserved | number: '1.0-3' }}</td>
+            <td class="py-2 font-medium" [class.text-red-500]="+level.available < 0">
+              {{ level.available | number: '1.0-3' }}
+            </td>
+          </tr>
+        }
+        <tr class="border-t border-surface font-semibold">
+          <td class="py-2 text-left">{{ t('total') }}</td>
+          <td class="py-2">{{ total() | number: '1.0-3' }}</td>
+          <td class="py-2">{{ reserved() | number: '1.0-3' }}</td>
+          <td class="py-2">
+            {{ available() | number: '1.0-3' }}
+            <span class="font-normal text-muted-color">{{ item().unit | label }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  } @else {
+    <div class="flex flex-col gap-1">
+      <p class="m-0 text-3xl font-semibold" [class.text-red-500]="total() < 0">
+        {{ total() | number: '1.0-3' }}
+        <span class="text-lg font-normal text-muted-color">{{ item().unit | label }}</span>
+      </p>
+      @if (reserved() !== 0) {
+        <p class="m-0 text-muted-color">
+          {{ t('reserved') }}: {{ reserved() | number: '1.0-3' }} · {{ t('available') }}:
+          <span class="font-medium text-color" [class.text-red-500]="available() < 0">
+            {{ available() | number: '1.0-3' }}
+          </span>
+        </p>
+      }
+    </div>
+  }
+  @if (!levels().length) {
+    <p class="m-0 text-muted-color">{{ t('none') }}</p>
+  }
+
+  @if (reservedBy().length) {
+    <div class="flex flex-col gap-1">
+      <span class="text-sm text-muted-color">{{ t('reservedBy') }}</span>
+      <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+        @for (reservation of reservedBy(); track $index) {
+          <li>
+            <a class="font-medium" [routerLink]="['/work-orders', reservation.order_id]">
+              {{ reservation.number }}
+            </a>
+            <span class="text-muted-color">
+              · {{ reservation.quantity | number: '1.0-3' }} {{ item().unit | label
+              }}{{ reservation.location ? ', ' + reservation.location : '' }}
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (item().last_purchase; as purchase) {
+    <div class="flex flex-col gap-1">
+      <span class="text-sm text-muted-color">{{ t('lastPurchase') }}</span>
+      <span>
+        <span class="font-medium">{{ purchase.unit_cost | currency }}</span>
+        <span class="text-sm text-muted-color">
+          · {{ purchase.created_at | date: 'mediumDate'
+          }}{{ purchase.supplier ? ', ' + purchase.supplier : '' }}
+        </span>
+      </span>
+    </div>
+  }
+
+  @if (auth.can('inventory.update') || auth.can('inventory.adjust')) {
+    <div class="flex flex-wrap gap-2">
+      @if (auth.can('inventory.update')) {
+        <a
+          pButton
+          outlined
+          severity="secondary"
+          routerLink="/inventory/receipts/new"
+          [queryParams]="{ item: item().id }"
+        >
+          <i class="pi pi-download"></i>
+          {{ t('receive') }}
+        </a>
+      }
+      @if (auth.can('inventory.adjust')) {
+        <button pButton type="button" outlined severity="secondary" (click)="adjusting.set(true)">
+          <i class="pi pi-sliders-h"></i>
+          {{ t('adjust') }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (auth.can('inventory.adjust')) {
+    <app-adjustment-dialog [(visible)]="adjusting" [item]="item()" (saved)="adjusted.emit()" />
+  }
+</section>

@@ -1,0 +1,107 @@
+<p-drawer
+  *transloco="let t; prefix: 'settings.users'"
+  position="right"
+  appendTo="body"
+  styleClass="w-full! sm:w-[32rem]!"
+  [visible]="visible()"
+  [header]="user() ? t('editTitle') : t('newTitle')"
+  (visibleChange)="$event || close()"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <div class="flex flex-col gap-2">
+      <label for="user-name">{{ t('name') }}</label>
+      <input pInputText id="user-name" formControlName="name" fluid [invalid]="invalid('name')" />
+      <app-field-error [control]="form.controls.name" />
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label for="user-username">{{ t('username') }}</label>
+        <input
+          pInputText
+          id="user-username"
+          formControlName="username"
+          autocomplete="off"
+          autocapitalize="none"
+          fluid
+          [invalid]="invalid('username') || loginMissing()"
+        />
+        <app-field-error [control]="form.controls.username" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="user-email">{{ t('email') }}</label>
+        <input
+          pInputText
+          id="user-email"
+          type="email"
+          formControlName="email"
+          autocomplete="off"
+          fluid
+          [invalid]="invalid('email') || loginMissing()"
+        />
+        <app-field-error [control]="form.controls.email" />
+      </div>
+    </div>
+    @if (loginMissing()) {
+      <p-message severity="error" size="small" variant="simple">{{ t('loginMissing') }}</p-message>
+    } @else {
+      <small class="-mt-3 text-muted-color">{{ t('loginHint') }}</small>
+    }
+
+    <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+      <legend class="mb-2 p-0">{{ t('role') }}</legend>
+      @for (role of roles; track role) {
+        <div class="flex items-start gap-2">
+          <p-radiobutton
+            name="user-role"
+            formControlName="role"
+            [inputId]="'user-role-' + role"
+            [value]="role"
+          />
+          <label [for]="'user-role-' + role" class="flex flex-col">
+            {{ t('roles.' + role + '.name') }}
+            <small class="text-muted-color">{{ t('roles.' + role + '.hint') }}</small>
+          </label>
+        </div>
+      }
+      <app-field-error [control]="form.controls.role" />
+    </fieldset>
+
+    @if (isSelf()) {
+      <p-message severity="secondary" icon="pi pi-info-circle">{{ t('selfHint') }}</p-message>
+    } @else {
+      <div class="flex flex-col gap-2">
+        <label for="user-password">{{ user() ? t('newPassword') : t('password') }}</label>
+        <p-password
+          inputId="user-password"
+          formControlName="password"
+          autocomplete="new-password"
+          fluid
+          [feedback]="false"
+          [toggleMask]="true"
+          [invalid]="invalid('password')"
+        />
+        <small class="text-muted-color">{{
+          user() ? t('newPasswordHint') : t('passwordHint')
+        }}</small>
+        <app-field-error [control]="form.controls.password" />
+      </div>
+    }
+
+    @if (user()) {
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center gap-2">
+          <p-checkbox inputId="user-active" formControlName="active" [binary]="true" />
+          <label for="user-active">{{ t('activeLabel') }}</label>
+        </div>
+        <small class="text-muted-color">{{ t('activeHint') }}</small>
+        <app-field-error [control]="form.controls.active" />
+      </div>
+    }
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button type="button" text severity="secondary" [label]="t('cancel')" (onClick)="close()" />
+    </div>
+  </form>
+</p-drawer>

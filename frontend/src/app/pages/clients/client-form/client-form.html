@@ -1,0 +1,65 @@
+<div *transloco="let t; prefix: 'clients'" class="mx-auto flex max-w-3xl flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <a
+      pButton
+      iconOnly
+      text
+      severity="secondary"
+      routerLink="/clients"
+      [queryParams]="listParams()"
+      [attr.aria-label]="t('form.back')"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </a>
+    <h1 class="m-0 min-w-0 truncate text-2xl font-semibold">
+      {{ isNew() ? t('form.newTitle') : loaded()?.name }}
+    </h1>
+  </div>
+
+  @if (isNew() || loaded()) {
+    <form
+      class="flex flex-col gap-5 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+      novalidate
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @if (!canSave()) {
+        <p-message severity="secondary" icon="pi pi-lock">{{ t('form.readOnly') }}</p-message>
+      }
+
+      <app-client-fields [form]="form" />
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (canSave()) {
+          <p-button
+            type="submit"
+            icon="pi pi-check"
+            [label]="t('form.save')"
+            [loading]="saving()"
+          />
+        }
+        <a pButton text severity="secondary" routerLink="/clients" [queryParams]="listParams()">
+          {{ canSave() ? t('form.cancel') : t('form.back') }}
+        </a>
+        @if (canArchive()) {
+          <p-button
+            class="ml-auto"
+            icon="pi pi-trash"
+            severity="danger"
+            text
+            [label]="t('form.archive')"
+            (onClick)="archive()"
+          />
+        }
+      </div>
+    </form>
+
+    @if (loaded(); as client) {
+      @if (auth.can('assets.view')) {
+        <app-client-assets [clientId]="client.id" />
+      }
+    }
+  } @else {
+    <p-skeleton height="24rem" />
+  }
+</div>

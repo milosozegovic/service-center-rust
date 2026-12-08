@@ -1,0 +1,149 @@
+<section
+  *transloco="let t; prefix: 'settings.business'"
+  class="rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+  <p class="m-0 mb-5 text-muted-color">{{ t('intro') }}</p>
+
+  @if (profile.hasValue()) {
+    <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+      <div class="flex flex-col gap-2">
+        <label for="business-name">{{ t('name') }}</label>
+        <input
+          pInputText
+          id="business-name"
+          formControlName="name"
+          fluid
+          aria-describedby="business-name-hint"
+          [invalid]="invalid('name')"
+        />
+        <small id="business-name-hint" class="text-muted-color">{{ t('nameHint') }}</small>
+        <app-field-error [control]="form.controls.name" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="legal_name">{{ t('legalName') }}</label>
+        <input
+          pInputText
+          id="legal_name"
+          formControlName="legal_name"
+          fluid
+          aria-describedby="legal_name-hint"
+          [invalid]="invalid('legal_name')"
+        />
+        <small id="legal_name-hint" class="text-muted-color">{{ t('legalNameHint') }}</small>
+        <app-field-error [control]="form.controls.legal_name" />
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-[2fr_1fr_2fr]">
+        <div class="flex flex-col gap-2">
+          <label for="address">{{ t('address') }}</label>
+          <input
+            pInputText
+            id="address"
+            formControlName="address"
+            fluid
+            [invalid]="invalid('address')"
+          />
+          <app-field-error [control]="form.controls.address" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="postal_code">{{ t('postalCode') }}</label>
+          <input
+            pInputText
+            id="postal_code"
+            formControlName="postal_code"
+            fluid
+            [invalid]="invalid('postal_code')"
+          />
+          <app-field-error [control]="form.controls.postal_code" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="city">{{ t('city') }}</label>
+          <input pInputText id="city" formControlName="city" fluid [invalid]="invalid('city')" />
+          <app-field-error [control]="form.controls.city" />
+        </div>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label for="phone">{{ t('phone') }}</label>
+          <input pInputText id="phone" formControlName="phone" fluid [invalid]="invalid('phone')" />
+          <app-field-error [control]="form.controls.phone" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="email">{{ t('email') }}</label>
+          <input
+            pInputText
+            id="email"
+            type="email"
+            formControlName="email"
+            fluid
+            [invalid]="invalid('email')"
+          />
+          <app-field-error [control]="form.controls.email" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="tax_number">{{ t('taxNumber') }}</label>
+          <input
+            pInputText
+            id="tax_number"
+            formControlName="tax_number"
+            inputmode="numeric"
+            maxlength="13"
+            fluid
+            [invalid]="invalid('tax_number')"
+          />
+          <app-field-error [control]="form.controls.tax_number" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="vat_number">{{ t('vatNumber') }}</label>
+          <input
+            pInputText
+            id="vat_number"
+            formControlName="vat_number"
+            inputmode="numeric"
+            maxlength="12"
+            fluid
+            [invalid]="invalid('vat_number')"
+          />
+          <app-field-error [control]="form.controls.vat_number" />
+        </div>
+      </div>
+
+      <fieldset class="m-0 flex flex-col gap-3 border-0 p-0">
+        <legend class="mb-2 p-0 font-medium">{{ t('vat') }}</legend>
+        <div class="flex items-center gap-2">
+          <p-checkbox inputId="vat_payer" formControlName="vat_payer" [binary]="true" />
+          <label for="vat_payer">{{ t('vatPayer') }}</label>
+        </div>
+        @if (vatPayer()) {
+          <div class="flex flex-col gap-2 sm:max-w-48">
+            <label for="vat_rate">{{ t('vatRate') }}</label>
+            <p-inputnumber
+              inputId="vat_rate"
+              formControlName="vat_rate"
+              suffix=" %"
+              fluid
+              [locale]="locale"
+              [minFractionDigits]="0"
+              [maxFractionDigits]="2"
+              [min]="0"
+              [max]="100"
+              [invalid]="invalid('vat_rate')"
+            />
+            <app-field-error [control]="form.controls.vat_rate" />
+          </div>
+        } @else {
+          <small class="text-muted-color">{{ t('notVatPayer') }}</small>
+        }
+      </fieldset>
+
+      <div>
+        <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      </div>
+    </form>
+  } @else {
+    <p-skeleton height="28rem" />
+  }
+</section>

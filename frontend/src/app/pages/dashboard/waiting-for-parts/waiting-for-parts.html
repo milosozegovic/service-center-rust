@@ -1,0 +1,61 @@
+<p-card
+  *transloco="let t; prefix: 'dashboard.waitingForParts'"
+  class="h-full"
+  [header]="t('title')"
+  [subheader]="t('subtitle')"
+>
+  <p-table [value]="rows()" [loading]="loading()" [rowHover]="true" [showGridlines]="true">
+    <ng-template #header>
+      <tr>
+        <th>{{ t('number') }}</th>
+        <th>{{ t('parts') }}</th>
+        <th class="text-right whitespace-nowrap">{{ t('days') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-row>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(row.id)">
+        <td class="align-top">
+          <a
+            class="font-semibold"
+            [routerLink]="['/work-orders', row.id]"
+            (click)="$event.stopPropagation()"
+            >{{ row.number }}</a
+          >
+          <span class="block text-sm text-muted-color">
+            {{ row.asset?.brand }} {{ row.asset?.model }}
+          </span>
+        </td>
+        <td>
+          @for (part of row.parts; track part.id) {
+            <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span
+                >{{ part.name }} × {{ part.quantity | number: '1.0-3' }}
+                {{ part.unit | label }}</span
+              >
+              @if (part.arrived_at) {
+                <p-tag severity="success" icon="pi pi-check" [value]="t('arrived')" />
+              } @else if (part.expected_on) {
+                <p-tag
+                  [severity]="part.overdue ? 'danger' : 'warn'"
+                  [value]="t('expected', { date: (part.expected_on | date: 'shortDate') })"
+                />
+              }
+            </span>
+          } @empty {
+            <span class="text-muted-color">{{ t('noParts') }}</span>
+          }
+        </td>
+        <td class="text-right align-top">{{ row.days }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="3" class="text-muted-color">
+          @if (!loading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</p-card>

@@ -1,0 +1,330 @@
+<div *transloco="let t; prefix: 'workOrders'" class="mx-auto flex max-w-4xl flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      severity="secondary"
+      [attr.aria-label]="t('form.back')"
+      (click)="leave()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <h1 class="m-0 min-w-0 truncate text-2xl font-semibold">
+      @if (loaded(); as order) {
+        {{ t('form.title', { number: order.number }) }}
+      } @else {
+        {{ t('form.newTitle') }}
+      }
+    </h1>
+    @if (loaded()?.status; as status) {
+      <app-status-tag [status]="status" />
+    }
+    @if (loaded(); as order) {
+      <a
+        pButton
+        outlined
+        severity="secondary"
+        class="ml-auto shrink-0"
+        target="_blank"
+        [href]="'/documents/work-orders/' + order.id + '/intake-slip'"
+        [attr.aria-label]="t('form.intakeSlip')"
+        [title]="t('form.intakeSlipHint')"
+      >
+        <i class="pi pi-print"></i>
+        <span class="hidden sm:inline">{{ t('form.intakeSlip') }}</span>
+      </a>
+    }
+  </div>
+
+  @if (isNew() || loaded()) {
+    @if (loaded(); as order) {
+      <section
+        class="grid gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:grid-cols-2 sm:p-6 dark:bg-surface-900"
+      >
+        <div class="flex flex-col gap-2">
+          <label for="status">{{ t('form.status') }}</label>
+          <p-select
+            inputId="status"
+            optionLabel="label"
+            optionValue="id"
+            fluid
+            [formControl]="statusControl"
+            [options]="statusOptions()"
+            [loading]="changingStatus()"
+          >
+            <ng-template #selectedItem let-status>
+              <app-status-tag [status]="status" />
+            </ng-template>
+            <ng-template #item let-status>
+              <app-status-tag [status]="status" />
+            </ng-template>
+          </p-select>
+          <small class="text-muted-color">
+            {{ t('form.statusSince', { date: (order.status_changed_at | date: 'medium') }) }}
+          </small>
+        </div>
+        <dl class="m-0 grid grid-cols-[auto_1fr] content-start gap-x-4 gap-y-1">
+          <dt class="text-muted-color">{{ t('form.received') }}</dt>
+          <dd class="m-0">
+            {{ order.created_at | date: 'medium' }}
+            @if (order.created_by) {
+              <span class="text-muted-color">({{ order.created_by }})</span>
+            }
+          </dd>
+          <dt class="text-muted-color">{{ t('form.client') }}</dt>
+          <dd class="m-0">
+            <a class="font-medium" [routerLink]="['/clients', order.client_id]">{{
+              order.client?.name
+            }}</a>
+            @if (order.client?.phone; as phone) {
+              <span class="text-muted-color"> · {{ phone }}</span>
+            }
+          </dd>
+          <dt class="text-muted-color">{{ t('form.asset') }}</dt>
+          <dd class="m-0">
+            <a class="font-medium" [routerLink]="['/assets', order.asset_id]">
+              {{ order.asset?.brand }} {{ order.asset?.model }}
+            </a>
+            <span class="text-muted-color"> · {{ order.asset?.type | label }}</span>
+          </dd>
+        </dl>
+      </section>
+    }
+
+    <form
+      class="flex flex-col gap-5 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+      novalidate
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @if (!canSave()) {
+        <p-message severity="secondary" icon="pi pi-lock">{{ t('form.readOnly') }}</p-message>
+      }
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label for="client">{{ t('form.client') }}</label>
+          <app-client-picker
+            inputId="client"
+            [control]="form.controls.client_id"
+            [invalid]="invalid('client_id')"
+            [allowCreate]="canSave()"
+          />
+          <app-field-error [control]="form.controls.client_id" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="asset">{{ t('form.asset') }}</label>
+          <app-asset-picker
+            inputId="asset"
+            [control]="form.controls.asset_id"
+            [clientId]="chosen()?.id"
+            [clientName]="chosen()?.name ?? ''"
+            [invalid]="invalid('asset_id')"
+            [allowCreate]="canSave()"
+          />
+          <app-field-error [control]="form.controls.asset_id" />
+        </div>
+      </div>
+
+      @if (showLocation()) {
+        <div class="flex flex-col gap-2 md:w-1/2 md:pr-2.5">
+          <label for="location_id">{{ t('form.location') }}</label>
+          <p-select
+            inputId="location_id"
+            formControlName="location_id"
+            optionLabel="name"
+            optionValue="id"
+            fluid
+            [options]="locationOptions()"
+          />
+          <app-field-error [control]="form.controls.location_id" />
+        </div>
+      }
+
+      <div class="flex flex-col gap-2">
+        <label for="fault_description">{{ t('form.faultDescription') }}</label>
+        <textarea
+          pTextarea
+          id="fault_description"
+          formControlName="fault_description"
+          rows="3"
+          fluid
+          [autoResize]="true"
+          [placeholder]="t('form.faultHint')"
+          [invalid]="invalid('fault_description')"
+        ></textarea>
+        <app-field-error [control]="form.controls.fault_description" />
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="visible_damage">{{ t('form.visibleDamage') }}</label>
+        <textarea
+          pTextarea
+          id="visible_damage"
+          formControlName="visible_damage"
+          rows="2"
+          fluid
+          [autoResize]="true"
+          [invalid]="invalid('visible_damage')"
+        ></textarea>
+        <app-field-error [control]="form.controls.visible_damage" />
+      </div>
+
+      <fieldset class="m-0 flex flex-col gap-3 border-0 p-0">
+        <legend class="mb-2 p-0">{{ t('form.accessories') }}</legend>
+        @for (accessory of form.controls.accessories.controls; track accessory; let i = $index) {
+          <div
+            class="grid grid-cols-[1fr_auto] items-start gap-2 sm:grid-cols-[2fr_1fr_auto]"
+            [formGroup]="accessory"
+          >
+            <div class="flex flex-col gap-1">
+              <input
+                pInputText
+                formControlName="description"
+                fluid
+                [attr.aria-label]="t('form.accessoryDescription')"
+                [placeholder]="t('form.accessoryDescription')"
+                [invalid]="invalid('accessories.' + i + '.description')"
+              />
+              <app-field-error [control]="accessory.controls.description" />
+            </div>
+            <input
+              pInputText
+              formControlName="serial_number"
+              class="col-start-1 font-mono sm:col-start-auto"
+              fluid
+              [attr.aria-label]="t('form.accessorySerial')"
+              [placeholder]="t('form.accessorySerial')"
+            />
+            @if (canSave()) {
+              <button
+                pButton
+                type="button"
+                iconOnly
+                text
+                severity="secondary"
+                class="row-start-1 sm:row-start-auto"
+                [attr.aria-label]="t('form.removeAccessory')"
+                (click)="removeAccessory(i)"
+              >
+                <i class="pi pi-times"></i>
+              </button>
+            }
+          </div>
+        } @empty {
+          <p class="m-0 text-muted-color">{{ t('form.noAccessories') }}</p>
+        }
+        @if (canSave()) {
+          <div>
+            <button pButton type="button" outlined size="small" (click)="addAccessory()">
+              <i class="pi pi-plus"></i>
+              {{ t('form.addAccessory') }}
+            </button>
+          </div>
+        }
+      </fieldset>
+
+      <div class="grid gap-5 md:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label for="assigned_to">{{ t('form.assignee') }}</label>
+          <p-select
+            inputId="assigned_to"
+            formControlName="assigned_to"
+            optionLabel="name"
+            optionValue="id"
+            fluid
+            [options]="assigneeOptions()"
+            [showClear]="true"
+            [placeholder]="t('form.unassigned')"
+          />
+          <app-field-error [control]="form.controls.assigned_to" />
+        </div>
+        <div class="flex flex-col justify-end gap-3">
+          <div class="flex items-center gap-2">
+            <p-checkbox inputId="under_warranty" formControlName="under_warranty" [binary]="true" />
+            <label for="under_warranty">{{ t('form.underWarranty') }}</label>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2">
+            <p-checkbox
+              inputId="client_approved"
+              formControlName="client_approved"
+              [binary]="true"
+            />
+            <label for="client_approved">{{ t('form.clientApproved') }}</label>
+            @if (loaded()?.client_approved_at; as approvedAt) {
+              <small class="text-muted-color">
+                {{ approvedAt | date: 'medium' }}
+                @if (loaded()?.client_approved_by; as by) {
+                  ({{ by }})
+                }
+              </small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="notes">{{ t('form.notes') }}</label>
+        <textarea
+          pTextarea
+          id="notes"
+          formControlName="notes"
+          rows="2"
+          fluid
+          [autoResize]="true"
+          [invalid]="invalid('notes')"
+        ></textarea>
+        <app-field-error [control]="form.controls.notes" />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @if (canSave()) {
+          <p-button
+            type="submit"
+            icon="pi pi-check"
+            [label]="isNew() ? t('form.create') : t('form.save')"
+            [loading]="saving()"
+          />
+        }
+        <button pButton type="button" text severity="secondary" (click)="leave()">
+          {{ canSave() ? t('form.cancel') : t('form.back') }}
+        </button>
+      </div>
+    </form>
+
+    @if (loaded(); as order) {
+      <app-order-lines
+        [order]="order"
+        [canEdit]="auth.can('work_orders.update')"
+        (changed)="updated($event)"
+      />
+    }
+
+    @if (loaded()?.status_changes; as changes) {
+      <section
+        class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+      >
+        <h2 class="m-0 text-lg font-semibold">{{ t('form.history') }}</h2>
+        <ul class="m-0 flex list-none flex-col gap-2 p-0">
+          @for (change of changes; track $index) {
+            <li class="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="text-muted-color">{{ change.created_at | date: 'medium' }}</span>
+              @if (change.from; as from) {
+                <app-status-tag [status]="from" />
+                <i class="pi pi-arrow-right text-xs text-muted-color"></i>
+              }
+              <app-status-tag [status]="change.to" />
+              @if (change.user) {
+                <span class="text-muted-color">({{ change.user }})</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <p-skeleton height="32rem" />
+  }
+</div>

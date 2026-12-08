@@ -1,0 +1,83 @@
+<div
+  *transloco="let t; prefix: 'inventory.suppliers'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-3 sm:p-4 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="m-0 text-muted-color">{{ t('intro') }}</p>
+    @if (auth.can('inventory.update')) {
+      <button pButton type="button" (click)="editing.set(null)">
+        <i class="pi pi-plus"></i>
+        {{ t('new') }}
+      </button>
+    }
+  </div>
+
+  <p-table
+    [value]="rows()"
+    [rowHover]="auth.can('inventory.update')"
+    [showGridlines]="true"
+    [loading]="suppliers.isLoading()"
+  >
+    <ng-template #header>
+      <tr>
+        <th>{{ t('columns.name') }}</th>
+        <th class="hidden sm:table-cell">{{ t('columns.phone') }}</th>
+        <th class="hidden md:table-cell">{{ t('columns.email') }}</th>
+      </tr>
+    </ng-template>
+    <ng-template #body let-supplier>
+      <tr
+        [class.p-selectable-row]="auth.can('inventory.update')"
+        [class.cursor-pointer]="auth.can('inventory.update')"
+        [class.text-muted-color]="supplier.archived"
+        (click)="open(supplier)"
+      >
+        <td>
+          @if (auth.can('inventory.update')) {
+            <button
+              type="button"
+              class="cursor-pointer border-0 bg-transparent p-0 text-left font-medium text-primary"
+              (click)="open(supplier); $event.stopPropagation()"
+            >
+              {{ supplier.name }}
+            </button>
+          } @else {
+            <span class="font-medium">{{ supplier.name }}</span>
+          }
+          @if (supplier.archived) {
+            <p-tag class="ml-2" severity="secondary" [value]="t('archived')" />
+          }
+          @if (supplier.notes) {
+            <span class="block text-sm text-muted-color">{{ supplier.notes }}</span>
+          }
+          <span class="block text-sm text-muted-color sm:hidden">{{ supplier.phone }}</span>
+        </td>
+        <td class="hidden sm:table-cell">
+          @if (supplier.phone) {
+            <a [href]="'tel:' + supplier.phone" (click)="$event.stopPropagation()">{{
+              supplier.phone
+            }}</a>
+          }
+        </td>
+        <td class="hidden md:table-cell">
+          @if (supplier.email) {
+            <a [href]="'mailto:' + supplier.email" (click)="$event.stopPropagation()">{{
+              supplier.email
+            }}</a>
+          }
+        </td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="3" class="text-muted-color">
+          @if (!suppliers.isLoading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <app-supplier-dialog [(supplier)]="editing" (saved)="saved($event)" />
+</div>

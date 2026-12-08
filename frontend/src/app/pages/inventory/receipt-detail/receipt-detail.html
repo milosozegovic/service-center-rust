@@ -1,0 +1,102 @@
+<div *transloco="let t; prefix: 'inventory.receipt'" class="flex flex-col gap-4">
+  <div class="flex items-center gap-2">
+    <button
+      pButton
+      type="button"
+      iconOnly
+      text
+      severity="secondary"
+      [attr.aria-label]="t('back')"
+      (click)="leave()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </button>
+    <div class="min-w-0">
+      <h2 class="m-0 truncate text-xl font-semibold">{{ t('title', { id: id() }) }}</h2>
+      @if (loaded(); as receipt) {
+        <p class="m-0 text-muted-color">
+          {{ receipt.created_at | date: 'medium' }}{{ receipt.user ? ', ' + receipt.user : '' }}
+        </p>
+      }
+    </div>
+  </div>
+
+  @if (loaded(); as receipt) {
+    <section
+      class="flex flex-col gap-4 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+    >
+      <dl class="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <dt class="text-sm text-muted-color">{{ t('supplier') }}</dt>
+          <dd class="m-0">{{ receipt.supplier?.name ?? t('noSupplier') }}</dd>
+        </div>
+        <div>
+          <dt class="text-sm text-muted-color">{{ t('documentNumber') }}</dt>
+          <dd class="m-0 font-mono">{{ receipt.document_number ?? '—' }}</dd>
+        </div>
+        @if (perLocation()) {
+          <div>
+            <dt class="text-sm text-muted-color">{{ t('location') }}</dt>
+            <dd class="m-0">{{ receipt.location.name }}</dd>
+          </div>
+        }
+        @if (receipt.notes) {
+          <div class="sm:col-span-2">
+            <dt class="text-sm text-muted-color">{{ t('notes') }}</dt>
+            <dd class="m-0 whitespace-pre-line">{{ receipt.notes }}</dd>
+          </div>
+        }
+      </dl>
+
+      <p-table [value]="receipt.lines ?? []" [showGridlines]="true">
+        <ng-template #header>
+          <tr>
+            <th>{{ t('item') }}</th>
+            <th class="text-right">{{ t('quantity') }}</th>
+            <th class="hidden text-right sm:table-cell">
+              {{ vat().payer ? t('unitCostNet') : t('unitCost') }}
+            </th>
+            <th class="text-right">{{ t('lineTotal') }}</th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-line>
+          <tr>
+            <td>
+              <a class="font-medium" [routerLink]="['/inventory/items', line.item.id]">
+                {{ line.item.name }}
+              </a>
+              @if (line.item.part_number) {
+                <span class="block font-mono text-sm text-muted-color">
+                  {{ line.item.part_number }}
+                </span>
+              }
+            </td>
+            <td class="text-right whitespace-nowrap">
+              {{ line.quantity | number: '1.0-3' }}
+              <span class="text-muted-color">{{ line.item.unit | label }}</span>
+            </td>
+            <td class="hidden text-right whitespace-nowrap sm:table-cell">
+              {{ line.unit_cost | currency }}
+            </td>
+            <td class="text-right whitespace-nowrap">{{ line.total | currency }}</td>
+          </tr>
+        </ng-template>
+        <ng-template #footer>
+          <tr>
+            <td colspan="2" class="font-semibold sm:hidden">{{ t('total') }}</td>
+            <td colspan="3" class="hidden font-semibold sm:table-cell">{{ t('total') }}</td>
+            <td class="text-right font-semibold whitespace-nowrap">
+              {{ receipt.total | currency }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+
+      <p class="m-0 text-sm text-muted-color">
+        <i class="pi pi-info-circle mr-1"></i>{{ t('immutable') }}
+      </p>
+    </section>
+  } @else {
+    <p-skeleton height="20rem" />
+  }
+</div>

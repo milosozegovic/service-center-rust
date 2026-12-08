@@ -1,0 +1,33 @@
+# ideas/
+
+The decision log for Service Center on Laravel Rust. Each file records *why* something was decided, so it can be revisited later without working out the reasoning again.
+
+This project rebuilds the PHP version of Service Center (Laravel 13 + Angular, in the sibling `service-center` repository) on [Laravel Rust](https://laravel.com/rust/docs/0.x). The product decisions made there still stand. This log records how they carry over and everything that changes with the new stack. Where a record says "PHP log 014", it means `service-center/ideas/014-clients.md` in that repository.
+
+## Conventions
+
+- `NNN-topic.md` is a decision record or design note. Numbers only grow; never renumber.
+- Every record starts with a status:
+  - **Proposed**: written up, not yet agreed.
+  - **Accepted**: agreed; the code should follow it.
+  - **Superseded by NNN**: replaced; kept for history.
+- When a decision changes, add a new record (or a dated "Update" section) instead of silently rewriting the old one.
+- When a step is built, its record gets an **As built** section: what differs from the plan, and what was checked.
+- [`questions.md`](questions.md) holds open questions and suggestions. Answered items move into the relevant record and are marked resolved.
+
+## Index
+
+| # | Topic | Status |
+|---|---|---|
+| [001](001-the-port.md) | The port: goal, scope, what carries over and what changes | Accepted |
+| [002](002-architecture.md) | Architecture on Laravel Rust: one binary, the Angular SPA, code layout | Proposed (exact version pins accepted, updated after Phase 0) |
+| [003](003-database-and-migrations.md) | The same database: schemas, migrations, seeders, importing the PHP data | Proposed (same schema in a new database accepted) |
+| [004](004-local-environment.md) | Local Docker environment at https://service-center-rust.localhost | Proposed (domain accepted, set up) |
+| [005](005-api-contract-and-frontend.md) | The API contract and reusing the Angular frontend | Proposed (frontend copied) |
+| [006](006-auth-and-permissions.md) | Sign-in, sessions, roles and permissions | Proposed |
+| [007](007-languages.md) | Languages on the server: translations, validation messages, documents | Proposed (option a confirmed) |
+| [008](008-documents-pdf.md) | PDFs without Dompdf | Proposed (Typst confirmed) |
+| [009](009-tests-and-ci.md) | Tests and CI | Proposed |
+| [010](010-hosting-and-deployment.md) | Hosting and deployment of a Rust binary | Proposed (VPS accepted, `musl` confirmed) |
+| [011](011-roadmap.md) | Roadmap: starting, reaching parity, continuing | Accepted (Phase 0 done) |
+| [questions](questions.md) | Open questions and suggestions | Open |

@@ -1,0 +1,71 @@
+<div
+  *transloco="let t; prefix: 'assets.form'"
+  class="grid gap-5 sm:grid-cols-2"
+  [formGroup]="group()"
+>
+  @for (field of fields(); track field.key) {
+    @let id = idPrefix() + 'field-' + field.key;
+    @let control = group().get(field.key);
+    @if (control) {
+      @switch (field.type) {
+        @case ('checkbox') {
+          <div class="flex items-center gap-2 self-end py-2">
+            <p-checkbox [inputId]="id" [formControlName]="field.key" [binary]="true" />
+            <label [for]="id">{{ field.label | label }}</label>
+          </div>
+        }
+        @default {
+          <div class="flex flex-col gap-2">
+            <label [for]="id">{{ field.label | label }}</label>
+            @switch (field.type) {
+              @case ('number') {
+                <p-inputnumber
+                  fluid
+                  [inputId]="id"
+                  [formControlName]="field.key"
+                  [locale]="locale"
+                  [useGrouping]="false"
+                  [maxFractionDigits]="2"
+                  [invalid]="invalid(field.key)"
+                />
+              }
+              @case ('date') {
+                <input
+                  pInputText
+                  type="date"
+                  fluid
+                  [id]="id"
+                  [formControlName]="field.key"
+                  [invalid]="invalid(field.key)"
+                />
+              }
+              @case ('select') {
+                <p-select
+                  optionLabel="label"
+                  optionValue="value"
+                  fluid
+                  [inputId]="id"
+                  [formControlName]="field.key"
+                  [options]="options().get(field.key) ?? []"
+                  [showClear]="!field.required"
+                  [placeholder]="t('choose')"
+                  [invalid]="invalid(field.key)"
+                />
+              }
+              @default {
+                <input
+                  pInputText
+                  fluid
+                  [id]="id"
+                  [formControlName]="field.key"
+                  [invalid]="invalid(field.key)"
+                />
+              }
+            }
+            <app-field-error [control]="control" />
+          </div>
+        }
+      }
+    }
+  }
+</div>

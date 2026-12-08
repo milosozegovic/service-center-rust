@@ -1,0 +1,5 @@
+@if (error(); as error) {
+  <p-message *transloco="let t" severity="error" size="small" variant="simple">
+    {{ error.key ? t('common.errors.' + error.key, error.params) : error.text }}
+  </p-message>
+}

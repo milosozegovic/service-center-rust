@@ -1,0 +1,14 @@
+<div
+  class="flex items-center gap-4 rounded-border border border-surface bg-surface-0 p-4 dark:bg-surface-900"
+>
+  <span
+    class="flex size-12 shrink-0 items-center justify-center rounded-full"
+    [class]="accentClasses()"
+  >
+    <i class="text-2xl" [class]="icon()"></i>
+  </span>
+  <div>
+    <p class="m-0 text-3xl font-semibold">{{ value() }}</p>
+    <p class="m-0 text-muted-color">{{ label() }}</p>
+  </div>
+</div>

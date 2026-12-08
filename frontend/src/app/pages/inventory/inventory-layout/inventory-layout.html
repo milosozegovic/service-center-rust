@@ -1,0 +1,25 @@
+<div *transloco="let t; prefix: 'inventory'" class="mx-auto flex max-w-7xl flex-col gap-4">
+  <h1 class="m-0 text-2xl font-semibold">{{ t('title') }}</h1>
+
+  <nav class="border-b border-surface" [attr.aria-label]="t('tabs.label')">
+    <ul class="m-0 -mx-4 flex list-none gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      @for (tab of tabs; track tab.route) {
+        <li class="shrink-0">
+          <a
+            #link
+            class="-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2 whitespace-nowrap text-muted-color hover:text-color"
+            routerLinkActive="border-primary! font-medium text-color!"
+            ariaCurrentWhenActive="page"
+            [routerLink]="tab.route"
+            (isActiveChange)="$event && reveal(link)"
+          >
+            <i [class]="tab.icon"></i>
+            {{ t('tabs.' + tab.label) }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <router-outlet />
+</div>

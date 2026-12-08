@@ -1,0 +1,52 @@
+<section
+  *transloco="let t; prefix: 'clients.assets'"
+  class="flex flex-col gap-3 rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="m-0 text-lg font-semibold">{{ t('title') }}</h2>
+    @if (auth.can('assets.create')) {
+      <a
+        pButton
+        outlined
+        size="small"
+        routerLink="/assets/new"
+        [queryParams]="{ client: clientId() }"
+      >
+        <i class="pi pi-plus"></i>
+        {{ t('add') }}
+      </a>
+    }
+  </div>
+
+  <p-table
+    [value]="assets.hasValue() ? assets.value().data : []"
+    [loading]="assets.isLoading()"
+    [rowHover]="true"
+    [showGridlines]="true"
+  >
+    <ng-template #body let-asset>
+      <tr class="p-selectable-row cursor-pointer" (click)="open(asset.id)">
+        <td>
+          <a
+            class="flex flex-col"
+            [routerLink]="['/assets', asset.id]"
+            (click)="$event.stopPropagation()"
+          >
+            <span class="font-medium">{{ asset.brand }} {{ asset.model }}</span>
+            <span class="text-sm text-muted-color">{{ asset.type?.name | label }}</span>
+          </a>
+        </td>
+        <td class="font-mono text-sm">{{ asset.identifier }}</td>
+      </tr>
+    </ng-template>
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="2" class="text-muted-color">
+          @if (!assets.isLoading()) {
+            {{ t('empty') }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  </p-table>
+</section>

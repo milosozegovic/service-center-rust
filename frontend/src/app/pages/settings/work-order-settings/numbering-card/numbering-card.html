@@ -1,0 +1,77 @@
+<section
+  *transloco="let t; prefix: 'settings.numbering'"
+  class="rounded-border border border-surface bg-surface-0 p-4 sm:p-6 dark:bg-surface-900"
+>
+  <h2 class="m-0 mb-1 text-lg font-semibold">{{ t('title') }}</h2>
+  <p class="m-0 mb-5 text-muted-color">{{ t('intro') }}</p>
+
+  @if (numbering.hasValue()) {
+    <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+      <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
+        <legend class="mb-2 p-0">{{ t('format') }}</legend>
+        <div class="flex items-center gap-2">
+          <p-radiobutton
+            inputId="yearly-no"
+            name="yearly"
+            formControlName="yearly"
+            [value]="false"
+          />
+          <label for="yearly-no">{{ t('counter', { example: '1, 2, 3…' }) }}</label>
+        </div>
+        <div class="flex items-center gap-2">
+          <p-radiobutton
+            inputId="yearly-yes"
+            name="yearly"
+            formControlName="yearly"
+            [value]="true"
+          />
+          <label for="yearly-yes">{{ t('yearly', { example: year + '-0001' }) }}</label>
+        </div>
+      </fieldset>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="flex flex-col gap-2">
+          <label for="prefix">{{ t('prefix') }}</label>
+          <input
+            pInputText
+            id="prefix"
+            formControlName="prefix"
+            maxlength="10"
+            fluid
+            aria-describedby="prefix-hint"
+            [placeholder]="t('prefixPlaceholder')"
+            [invalid]="invalid('prefix')"
+          />
+          <small id="prefix-hint" class="text-muted-color">{{ t('prefixHint') }}</small>
+          <app-field-error [control]="form.controls.prefix" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="next">{{ t('next') }}</label>
+          <p-inputnumber
+            inputId="next"
+            formControlName="next"
+            fluid
+            ariaDescribedBy="next-hint"
+            [useGrouping]="false"
+            [min]="1"
+            [max]="9999999"
+            [invalid]="invalid('next')"
+          />
+          <small id="next-hint" class="text-muted-color">{{ t('nextHint') }}</small>
+          <app-field-error [control]="form.controls.next" />
+        </div>
+      </div>
+
+      <p class="m-0 flex flex-wrap items-baseline gap-2" aria-live="polite">
+        <span class="text-muted-color">{{ t('preview') }}</span>
+        <span class="font-mono text-lg font-semibold">{{ preview() }}</span>
+      </p>
+
+      <div>
+        <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      </div>
+    </form>
+  } @else {
+    <p-skeleton height="16rem" />
+  }
+</section>

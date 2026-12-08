@@ -1,0 +1,23 @@
+<p-drawer
+  *transloco="let t; prefix: 'inventory.item'"
+  position="right"
+  appendTo="body"
+  styleClass="w-full! sm:w-[36rem]!"
+  [(visible)]="visible"
+  [header]="t('newTitle')"
+>
+  <form class="flex flex-col gap-5" novalidate [formGroup]="form" (ngSubmit)="save()">
+    <app-item-fields idPrefix="new-item-" [form]="form" />
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p-button type="submit" icon="pi pi-check" [label]="t('save')" [loading]="saving()" />
+      <p-button
+        type="button"
+        text
+        severity="secondary"
+        [label]="t('cancel')"
+        (onClick)="visible.set(false)"
+      />
+    </div>
+  </form>
+</p-drawer>
