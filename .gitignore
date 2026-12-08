@@ -10,6 +10,9 @@
 # Release packages
 /release
 
+# Laravel Rust's docs, copied out of the app container for agents
+/.laravel-rust-docs
+
 # Editors and OS
 *.log
 .DS_Store

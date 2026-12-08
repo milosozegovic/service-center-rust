@@ -1,0 +1,61 @@
+# Service Center (Laravel Rust)
+
+A management system for small service businesses: work orders, clients and their tools, inventory, the intake slip. This repository rebuilds the PHP version (Laravel 13 + Angular, in the sibling `service-center` repository, reference commit `dd0b4df`) on Laravel Rust 0.2, keeping its database schema, its `/api` contract and its Angular app.
+
+## Read first
+
+- `ideas/` is the decision log and the plan. Start with `ideas/README.md`, `ideas/011-roadmap.md` (the phases, and what's done) and the record for the area you're working on. Open questions are in `ideas/questions.md`.
+- **Parity first.** Until the Rust version does everything the PHP version does, port its behavior as it is, with the PHP code and tests as the spec. Changes wait until after parity (`ideas/001-the-port.md`).
+- The PHP repository is a frozen reference: read its code, migrations, tests and `ideas/` (cited as "PHP log NNN") freely, but don't change it.
+- **The repository is public.** No secrets, `.env` files, client data, database dumps or the PrimeUI license key, and nothing about other projects or anyone's employer.
+
+## Layout
+
+- `src/` is the backend, organized by domain (`core`, `crm`, `work`, `inventory`, `billing`), as laid out in `ideas/002-architecture.md`:
+  - `app.rs`, `routes/`, `config/`;
+  - `http/handlers/`, `http/resources/`, `http/middleware/`;
+  - `models/`, `enums/`, `policies/`, `actions/`, `support/`, `console/`.
+- `src/http/handlers/spa.rs` serves Angular's `index.html` with the page config for every page URL.
+- `database/migrations/` holds Rust migrations with the PHP migrations' names. `database/seeders/` holds the seeders, `database/templates/` the industry template, and `database/php-schema.sql` the PHP version's schema, which the Rust one is checked against.
+- `bin/` holds the scripts behind `make schema-diff` and `make import-php-data`.
+- `frontend/` is the Angular 22 app (PrimeNG, Tailwind, Transloco), copied from the PHP version. It talks to the backend only through `/api` (`ideas/005-api-contract-and-frontend.md`).
+- `docker/`, `compose.yaml` and `Makefile` are the local environment (`ideas/004-local-environment.md`).
+- `tests/` holds the Rust feature tests. The Vitest specs sit next to the Angular code, and the Playwright specs are in `frontend/e2e/`.
+
+## Commands
+
+Everything runs in Docker; the host has no Rust. The app is at https://service-center-rust.localhost.
+
+- Start or stop the stack: `make up`, `make down`. The `app` container rebuilds and restarts on every save in `src/` or `database/`; follow it with `make logs`.
+- The app's console commands: `make app c="migrate"`, `make app c="route:list"`, `make fresh` (`migrate:fresh --seed`), `make demo` (sample clients and tools).
+- The database: `make schema-diff` (the migrations' schema against the PHP version's), `make import-php-data` (replaces this app's data with the PHP database's, then `import:check` reads it back).
+- Cargo: `make cargo c="add …"`, `make format` (`cargo fmt` and Prettier), `make lint` (`cargo clippy --all-targets`).
+- Tests: `make test` (Rust and Vitest), `make test-rust c="name filter"`, `make test-js`, `make e2e` (Playwright against the running app).
+- Angular: `make ng c="…"`, `make npm c="…"`.
+
+## Conventions
+
+- **Check the installed framework's docs before using a Laravel Rust API.** Never guess from Laravel PHP or another Rust framework. `.agents/skills/writing-laravel-rust-apps/scripts/docs-path.sh` prints where the 0.2.0 docs are.
+- **Keep the frontend contract.** The JSON (field names, wrappers, pagination, 422 errors, status codes) matches the PHP version. Changing the Angular app is the last resort, and it's recorded in `ideas/005`.
+- **Database:** tables live in per-domain schemas (`crm.clients`), with foreign keys naming the schema and `timestamptz` set with raw SQL (`ideas/003-database-and-migrations.md`).
+- **Money:** `laravel::numeric::Decimal`, never floats. Round with `support::decimal::round_half_up`.
+- **Texts users see** (validation messages, errors, documents) are in the user's language (`ideas/007-languages.md`).
+- **Code style:**
+  - Check sibling files and match their patterns.
+  - Keep handlers lean and resource-oriented.
+  - Write direct, idiomatic Rust without speculative layers.
+  - Comment only a non-obvious why.
+- **Tests:** HTTP feature tests with framework fakes, against the real test database. Every test starts from the installation's seed, as the PHP tests did; a test that seeds with other settings, such as another `APP_LOCALE`, uses `app::testing::without_seed()`.
+- **Decisions:** record them in `ideas/`. New topics get a numbered record, a built phase gets an "As built" section, and answered questions move to Resolved in `questions.md`.
+
+## Skills
+
+Load the relevant skill under `.agents/skills/` when working in these areas:
+
+- `writing-laravel-rust-apps`: finding the version-matched framework docs, where code lives, resource handlers, actions and Rust style.
+- `database-and-models`: models, typed queries, relationships, forward-only migrations, the schema builder and factories.
+- `validation-and-input`: request bodies (`Valid<T>`), query structs (`Query<T>`), authorization hooks and custom rules.
+- `auth-and-authorization`: sessions, the login page, `#[policy]` structs and permission checks.
+- `queues-and-workflows`: queued jobs, workflows, events, listeners and scheduled tasks.
+- `testing-laravel-rust-apps`: feature tests, database and factory setup, fakes, and testing jobs and scheduled code directly.
+- `upgrading-laravel-rust`: upgrading `laravel-rust` to a new release with its bundled upgrade guide.

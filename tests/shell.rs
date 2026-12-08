@@ -13,7 +13,7 @@ async fn a_page_gets_angulars_index_html_with_the_config(app: Application) {
         .assert_ok()
         .assert_header("cache-control", "no-store")
         .assert_see_html(r#"<script id="app-config" type="application/json">{"app":{"name":"#)
-        .assert_see_html(r#""languages":["sr-Cyrl","sr-Latn"]"#)
+        .assert_see_html(r#""languages":["sr-Cyrl","sr-Latn","en"]"#)
         .assert_see_html("</script></head>")
         .assert_cookie_present("XSRF-TOKEN");
 }

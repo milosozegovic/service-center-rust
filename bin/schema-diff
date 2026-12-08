@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Compares the schema the Rust migrations build with the PHP version's (ideas/003).
+#   bin/schema-diff            migrate a scratch database and diff it with database/php-schema.sql
+#   bin/schema-diff --update   rewrite database/php-schema.sql from the php_reference database
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+server="${DATABASE_URL%/*}"
+reference=database/php-schema.sql
+
+# public.users and the five domain schemas, without pg_dump's comments, settings and per-run \restrict keys
+dump() {
+    {
+        pg_dump --schema-only --no-owner --no-privileges -t public.users "$1"
+        pg_dump --schema-only --no-owner --no-privileges -n core -n crm -n work -n inventory -n billing "$1"
+    } | grep -vE '^(--|$|SET |SELECT pg_catalog\.|\\restrict |\\unrestrict )'
+}
+
+if [[ "${1:-}" == "--update" ]]; then
+    dump "$server/php_reference" > "$reference"
+    exit
+fi
+
+if ! output=$(DATABASE_URL="$server/service_center_schema" cargo run --quiet -- migrate:fresh --force 2>&1); then
+    echo "$output" >&2
+    exit 1
+fi
+
+actual=$(mktemp)
+trap 'rm -f "$actual"' EXIT
+dump "$server/service_center_schema" > "$actual"
+
+diff -u --label php "$reference" --label rust "$actual"
+echo "The schema is the PHP version's."

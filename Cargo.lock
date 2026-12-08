@@ -3016,8 +3016,10 @@ dependencies = [
 name = "service-center"
 version = "0.1.0"
 dependencies = [
+ "deunicode",
  "laravel-rust",
  "mimalloc",
+ "rand 0.9.5",
  "serde",
  "serde_json",
  "thiserror",

@@ -1,0 +1,60 @@
+{
+    "asset_types": [
+        { "sr": "Бушилица", "en": "Drill" },
+        { "sr": "Бушилица-одвијач", "en": "Drill driver" },
+        { "sr": "Ударна бушилица", "en": "Hammer drill" },
+        { "sr": "Угаона брусилица", "en": "Angle grinder" },
+        { "sr": "Кружна пила", "en": "Circular saw" },
+        { "sr": "Убодна пила", "en": "Jigsaw" },
+        { "sr": "Моторна пила", "en": "Chainsaw" },
+        { "sr": "Апарат за заваривање", "en": "Welder" },
+        { "sr": "Косилица", "en": "Lawn mower" },
+        { "sr": "Тример", "en": "Trimmer" },
+        { "sr": "Остало", "en": "Other" }
+    ],
+    "asset_fields": [
+        {
+            "key": "power_source",
+            "label": { "sr": "Напајање", "en": "Power source" },
+            "type": "select",
+            "options": [
+                { "sr": "Мрежно (230 V)", "en": "Mains (230 V)" },
+                { "sr": "Акумулаторско", "en": "Battery" },
+                { "sr": "Бензинско", "en": "Petrol" },
+                { "sr": "Пнеуматско", "en": "Pneumatic" }
+            ]
+        },
+        {
+            "key": "battery_platform",
+            "label": { "sr": "Акумулаторска платформа", "en": "Battery platform" },
+            "type": "text",
+            "searchable": true
+        },
+        {
+            "key": "power_watts",
+            "label": { "sr": "Снага (W)", "en": "Power (W)" },
+            "type": "number"
+        },
+        {
+            "key": "purchase_date",
+            "label": { "sr": "Датум куповине", "en": "Purchase date" },
+            "type": "date"
+        },
+        {
+            "key": "warranty_until",
+            "label": { "sr": "Гаранција до", "en": "Warranty until" },
+            "type": "date"
+        }
+    ],
+    "work_order_statuses": [
+        { "name": { "sr": "Примљено", "en": "Received" }, "stage": "received", "color": "sky" },
+        { "name": { "sr": "Дијагностика", "en": "Diagnosis" }, "stage": "in_progress", "color": "violet" },
+        { "name": { "sr": "У поправци", "en": "Being repaired" }, "stage": "in_progress", "color": "violet" },
+        { "name": { "sr": "Чека одобрење клијента", "en": "Waiting for client approval" }, "stage": "waiting_for_client", "color": "orange" },
+        { "name": { "sr": "Чека дијелове", "en": "Waiting for parts" }, "stage": "waiting_for_parts", "color": "amber" },
+        { "name": { "sr": "Поправљено", "en": "Repaired" }, "stage": "done", "color": "emerald" },
+        { "name": { "sr": "Није поправљиво", "en": "Not repairable" }, "stage": "done", "color": "teal" },
+        { "name": { "sr": "Преузето", "en": "Picked up" }, "stage": "picked_up", "color": "slate" },
+        { "name": { "sr": "Отказано", "en": "Cancelled" }, "stage": "cancelled", "color": "red" }
+    ]
+}

@@ -1,3 +1,5 @@
+mod import_check;
+
 use laravel::schedule::{self, Schedule};
 
 #[schedule::tasks]

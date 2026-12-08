@@ -1,14 +1,20 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Faker, IntoCreate, create, factory, model};
+use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, MorphToMany, create, factory, model};
 use laravel::time::Timestamp;
 
-#[model]
+use crate::enums::core::Language;
+use crate::models::core::{ModelRole, Role};
+
+/// Staff without an email address have a username instead, so either one is enough (PHP log 006). `morph` is what
+/// spatie's `model_type` holds, the PHP class's name, so imported role assignments keep working.
+#[model(morph = "App\\Models\\User", hooks)]
 #[derive(Authenticatable)]
 pub struct User {
     pub id: u64,
     pub name: String,
-    pub email: String,
+    pub email: Option<String>,
+    pub username: Option<String>,
     pub email_verified_at: Option<Timestamp>,
     #[serde(skip)]
     pub password: PasswordHash,
@@ -16,6 +22,34 @@ pub struct User {
     pub remember_token: Option<RememberToken>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+    pub deactivated_at: Option<Timestamp>,
+    /// Unset until the user chooses one in the header; until then the installation's language applies.
+    pub language: Option<Language>,
+
+    /// One role per user in the UI, although the table allows several (PHP log 017).
+    #[morph_to_many(ModelRole::model)]
+    pub roles: MorphToMany<Role>,
+}
+
+/// Stored lowercase, because Postgres compares strings case-sensitively and sign-in lowercases what's typed.
+impl Hooks for User {
+    async fn creating(user: &mut Draft<Self>) -> laravel::Result<()> {
+        for column in [User::email, User::username] {
+            if let Some(Some(value)) = user.get(column) {
+                let lowercase = value.to_lowercase();
+                user.set(column, Some(lowercase));
+            }
+        }
+
+        Ok(())
+    }
+
+    async fn updating(&mut self, _changes: &Changes<Self>) -> laravel::Result<()> {
+        self.email = self.email.as_deref().map(str::to_lowercase);
+        self.username = self.username.as_deref().map(str::to_lowercase);
+
+        Ok(())
+    }
 }
 
 #[factory(User)]

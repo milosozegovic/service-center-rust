@@ -1,6 +1,6 @@
 # 003: The same database: schemas, migrations, seeders, importing the PHP data
 
-- **Status:** Proposed. Reusing the database as the same schema in a new database, with the data copied in on demand, is accepted ([Q3](questions.md#q3-reuse-the-existing-database-what-exactly)). Phase 0 confirmed tables in schemas, `timestamptz` and the collation ([As built](#as-built-2026-12-08)).
+- **Status:** Accepted. Reusing the database as the same schema in a new database, with the data copied in on demand, is accepted ([Q3](questions.md#q3-reuse-the-existing-database-what-exactly)). Phase 0 confirmed tables in schemas, `timestamptz` and the collation ([As built](#as-built-2026-12-08)). Phase 1 built it, with the same schema byte for byte ([update](#update-2026-12-09-phase-1)).
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md), [002](002-architecture.md), [004](004-local-environment.md), [011](011-roadmap.md#phase-1-the-database), PHP log 003, 012, 014–019
 
@@ -133,3 +133,12 @@ Phase 0's spikes S1, S2 and S9 ([011](011-roadmap.md#phase-0-as-built-2026-12-08
 - **`timestamptz`:** `ALTER COLUMN … TYPE timestamptz` after `create`, as planned; `Timestamp` fields read and write it exactly.
 - **Collation:** `COLLATE "sr-Cyrl-x-icu"` through `db::raw!` in `order_by` sorts in Serbian order.
 - **The test databases** are `service_center_testing_1`, `_2`, … copied from what `make test-rust` points `DATABASE_URL` at. The Postgres user creates them, and the init script still creates `service_center_testing` itself.
+
+### Update (2026-12-09, Phase 1)
+
+Built as above; the details are in [012](012-phase-1-the-database.md#as-built-2026-12-09).
+
+- **PHP's times are `timestamp(0)`,** not without a precision, as written under [Migrations](#migrations). The connection's time precision is 0, so the builder writes the same, and Laravel Rust cuts times to whole seconds before writing them.
+- **`make schema-diff` finds no difference** with the PHP version's schema: names, types, defaults, constraints and indexes.
+- **`make import-php-data` copied the PHP dev data,** sequences included, since a data-only `pg_dump` carries their values. Every table's row count matched, every row reads through its model, and an imported password signs in.
+- **The demo's work orders and stock** wait for the phases that port the actions they're made through.

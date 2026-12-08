@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)); Phase 1 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)); Phase 2 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -77,7 +77,7 @@ Laravel Rust's source (`laravel/rust-framework` at `73866f4`, read on 2026-12-07
   - the welcome page and the examples (`inspire`, the example event, listener and channel);
   - the `redis` and `sqs` features;
   - the skeleton's license, README and CI workflow.
-- **Held back, for your decision:** the skeleton's `CLAUDE.md`, `AGENTS.md` and `.agents/skills/` ([questions](questions.md#q8-the-skeletons-agent-instructions)).
+- **The skeleton's `CLAUDE.md`, `AGENTS.md` and `.agents/skills/`** were held back, then kept in an adapted form ([Q8](questions.md#q8-the-skeletons-agent-instructions)).
 - The Docker details are in [004](004-local-environment.md#as-built-2026-12-08), and the frontend changes are in [005](005-api-contract-and-frontend.md#as-built-2026-12-08).
 
 **The spikes.** They ran as a temporary migration (a `spike` schema), temporary `/api/phase0/*` routes and a `tests/phase0.rs`, all removed afterwards. The answers:
@@ -110,7 +110,7 @@ Laravel Rust's source (`laravel/rust-framework` at `73866f4`, read on 2026-12-07
 
 ## Phase 1: the database
 
-The whole schema and the installation's seed, before any feature. Every later phase then works on real tables ([003](003-database-and-migrations.md)).
+The whole schema and the installation's seed, before any feature. Every later phase then works on real tables ([003](003-database-and-migrations.md)). The plan: [012](012-phase-1-the-database.md). **Done on 2026-12-09** ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), apart from the demo's work orders and stock, which Phases 5 and 7 add.
 
 - **PHP sources:**
   - `database/migrations/*`;
@@ -185,6 +185,7 @@ The first area, which sets the patterns every later one copies, as it did in the
   - `WorkOrderController`, `ChangeWorkOrderStatusController`, `WorkOrderStatusController`, `WorkOrderAssigneeController`, `WorkOrderSummaryController`;
   - `Actions/Work/CreateWorkOrder`, `NextWorkOrderNumber`, `ChangeWorkOrderStatus`;
   - `Models/Work/*`, `Models/Core/Setting`, `Location`;
+  - the work orders of `database/seeders/DemoSeeder.php`, which Phase 1 left out ([012](012-phase-1-the-database.md#as-built-2026-12-09));
   - PHP log 016.
 - **Done when:**
   - the numbering tests pass: concurrency through the locked settings row, yearly numbers, taken numbers skipped;
@@ -210,6 +211,7 @@ The first area, which sets the patterns every later one copies, as it did in the
   - `Item*`, `Receipt*`, `Supplier*`, `Unit*` and `StockAdjustment*` controllers, requests and resources;
   - `Actions/Inventory/*`, `Support/Money`, `Support/Decimal`;
   - `Models/Inventory/*`, `Models/Concerns/AddedByName`;
+  - `database/seeders/InventoryDemoSeeder.php`, which Phase 1 left out ([012](012-phase-1-the-database.md#as-built-2026-12-09));
   - PHP log 018.
 - **Done when:**
   - the inventory tests pass: the ledger with `insert … on conflict … returning`, counts locking the balance row, repricing, the part number rules;

@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Copies a PHP installation's data into this app's database (ideas/003): the PHP version's dev data now, a real
+# installation's if one ever moves across. This app's database is migrated from scratch first, so what it held is gone.
+#   bin/import-php-data [postgres://user:password@host:port/database]
+# Without a URL, it reads PHP_DATABASE_URL from .env. Restoring with the foreign keys off needs a superuser, which the
+# dev database's user is.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+source="${1:-$(sed -n 's/^PHP_DATABASE_URL=//p' .env 2>/dev/null)}"
+if [[ -z "$source" ]]; then
+    echo "Give the PHP database's URL, or set PHP_DATABASE_URL in .env." >&2
+    exit 1
+fi
+target="$DATABASE_URL"
+schemas=(-n core -n crm -n work -n inventory -n billing)
+tables="select schemaname || '.' || tablename from pg_tables
+    where schemaname in ('core', 'crm', 'work', 'inventory', 'billing') or (schemaname, tablename) = ('public', 'users')
+    order by 1"
+
+# the same migrations on both sides, apart from Sanctum's token table, which isn't ported
+php_migrations=$(psql "$source" -tAc "select migration from migrations
+    where migration <> '2026_10_11_161340_create_personal_access_tokens_table' order by migration")
+rust_migrations=$(basename -s .rs database/migrations/*.rs | sort)
+if [[ "$php_migrations" != "$rust_migrations" ]]; then
+    echo "The PHP database and this app have different migrations (< PHP, > this app):" >&2
+    diff <(echo "$php_migrations") <(echo "$rust_migrations") >&2 || true
+    exit 1
+fi
+
+cargo run --quiet -- migrate:fresh --force
+
+# the migrations' own rows, the roles and the numbering setting, come from the PHP database too
+psql "$target" -v ON_ERROR_STOP=1 -q -c "truncate $(psql "$target" -tA -c "$tables" | paste -sd, -) restart identity cascade"
+
+{
+    pg_dump --data-only --disable-triggers --no-owner --no-privileges -t public.users "$source"
+    pg_dump --data-only --disable-triggers --no-owner --no-privileges "${schemas[@]}" "$source"
+} | psql "$target" -v ON_ERROR_STOP=1 --single-transaction -q > /dev/null
+
+different=0
+for table in $(psql "$target" -tA -c "$tables"); do
+    php=$(psql "$source" -tAc "select count(*) from $table")
+    rust=$(psql "$target" -tAc "select count(*) from $table")
+    if [[ "$php" == "$rust" ]]; then
+        printf '%-30s %s\n' "$table" "$rust"
+    else
+        printf '%-30s %s, PHP %s\n' "$table" "$rust" "$php" >&2
+        different=1
+    fi
+done
+if [[ "$different" == 1 ]]; then
+    echo "Some tables don't have the PHP database's rows." >&2
+    exit 1
+fi
+
+cargo run --quiet -- import:check
+echo 'Imported. To check that a user signs in with their password: make app c="import:check --user <username>"'

@@ -6,7 +6,7 @@ DC := docker compose
 CERT := docker/certs/service-center-rust.localhost.pem
 CERT_KEY := docker/certs/service-center-rust.localhost-key.pem
 
-.PHONY: up down certs sh app cargo npm ng fresh demo test test-db test-rust test-js e2e format lint logs
+.PHONY: up down certs sh app cargo npm ng fresh demo schema-diff import-php-data test test-db test-rust test-js e2e format lint logs
 
 up: .env $(CERT)
 	$(DC) up -d --build
@@ -44,6 +44,14 @@ fresh:
 
 demo:
 	$(DC) exec app cargo run --quiet -- db:seed demo
+
+# the schema the migrations build against the PHP version's (ideas/003); prints nothing but a confirmation when equal
+schema-diff:
+	$(DC) exec -T app bin/schema-diff
+
+# replaces this app's data with a PHP database's: PHP_DATABASE_URL in .env, or make import-php-data from="postgres://…"
+import-php-data:
+	$(DC) exec app bin/import-php-data $(from)
 
 # tests (ideas/009): cargo test and Vitest; pass arguments with c="…", e.g. make test-rust c="clients"
 test: test-rust test-js

@@ -30,6 +30,9 @@ Needs Docker and [mkcert](https://github.com/FiloSottile/mkcert) with its root i
 ```sh
 make up                   # https://service-center-rust.localhost; creates .env, its APP_KEY and the certificate
 make app c="migrate"      # the app's console commands: migrate, migrate:fresh --seed, route:list, …
+make demo                 # sample clients and tools
+make schema-diff          # the migrations' schema against the PHP version's
+make import-php-data      # replaces this app's data with the PHP database's (PHP_DATABASE_URL in .env)
 make test                 # cargo test + Vitest
 make e2e                  # Playwright
 make lint                 # clippy

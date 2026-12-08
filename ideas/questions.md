@@ -2,26 +2,6 @@
 
 The working list for our discussions. Each item gives the question, why it matters, the options, and my recommendation (★). Once a question is answered, the outcome goes into the relevant record and the item moves to [Resolved](#resolved).
 
-## Open
-
-### Q8. The skeleton's agent instructions
-
-Laravel Rust's skeleton ships agent instructions:
-
-- `CLAUDE.md`, a single line that includes `AGENTS.md`;
-- `AGENTS.md`, 48 lines on its layout, commands and conventions;
-- eight skills in `.agents/skills/`.
-
-The most useful part is a script that finds the docs bundled with the installed `laravel-rust` version. An agent then reads the 0.2.0 docs instead of guessing from Laravel PHP, which matters for a framework newer than what assistants were trained on. [002](002-architecture.md#repository-layout) left the decision to you, so Phase 0 held them back.
-
-- **a) Keep them, adapted ★:**
-  - `AGENTS.md` rewritten for this project: Angular instead of Inertia, the Docker commands (`make app`, `make test-rust`), `ideas/` as the plan, and the PHP version as the reference;
-  - the skills kept, except `inertia-frontend`;
-  - `CLAUDE.md` stays the one line that includes `AGENTS.md`.
-
-  The instructions then travel with the repository, so every contributor's agent follows them.
-- b) Leave them out, as the PHP project did with Laravel's, and keep instructions in personal memory only.
-
 ## Deferred and to confirm
 
 **From the PHP project, still open.** These are in the PHP repository's `ideas/questions.md` and carry over unchanged:
@@ -109,3 +89,16 @@ Options were: a) `https://service-center-rust.localhost`, b) the PHP version's `
 Options were: a) start now and pin exact versions, b) Phase 0 and Phase 1 now, then pause until 1.0.
 
 **Answer (2026-12-08):** a). Each framework upgrade is its own small step, with the tests as the safety net. Recorded in [002](002-architecture.md#stack) and [011](011-roadmap.md#phase-0-scaffold-and-spikes).
+
+### Q8. The skeleton's agent instructions
+
+Options were: a) keep them, adapted to this project; b) leave them out.
+
+**Answer (2026-12-08):** a).
+
+- `AGENTS.md` is rewritten for this project: the port, `ideas/`, the Docker commands, the conventions and the public repository.
+- `CLAUDE.md` is the one line that includes it.
+- Seven skills are kept in `.agents/skills/`, adapted: the JSON API instead of Inertia, this project's layout and Docker commands, and the Postgres specifics from Phase 0. `inertia-frontend` is dropped.
+- The framework's docs live in the app container's Cargo registry, so the docs-path script copies them to `.laravel-rust-docs/<version>/` (git-ignored) when it runs on the host.
+
+Recorded in [011](011-roadmap.md#phase-0-as-built-2026-12-08).
