@@ -1,0 +1,50 @@
+{
+    "order": {
+        "client_id": "клијент",
+        "status_id": "статус",
+        "asset_id": "алат",
+        "location_id": "локација",
+        "assigned_to": "сервисер",
+        "fault_description": "опис квара",
+        "visible_damage": "видљива оштећења",
+        "notes": "напомена",
+        "under_warranty": "гаранција",
+        "client_approved": "одобрење клијента",
+        "accessories": "прибор",
+        "accessories.*.description": "опис прибора",
+        "accessories.*.serial_number": "серијски број прибора"
+    },
+    "status": {
+        "name": "назив",
+        "stage": "фаза",
+        "color": "боја",
+        "archived": "архивирано"
+    },
+    "numbering": {
+        "prefix": "префикс",
+        "yearly": "број по години",
+        "next": "сљедећи број"
+    },
+    "line": {
+        "kind": "врста ставке",
+        "item_id": "артикал",
+        "description": "опис",
+        "quantity": "количина",
+        "price": "цијена",
+        "price_includes_vat": "цијена са ПДВ-ом",
+        "ordered": "наручено",
+        "expected_on": "очекује се"
+    },
+    "diagnostic_fee": {
+        "enabled": "наплата дијагностике",
+        "price": "цијена дијагностике",
+        "price_includes_vat": "цијена са ПДВ-ом"
+    },
+    "intake_slip": {
+        "terms": "услови на пријемном листу"
+    },
+    "errors": {
+        "last_received": "Мора остати бар један активан статус у фази „Примљено“: нови налози добијају први такав статус.",
+        "no_diagnostic_fee": "Дијагностика се не наплаћује: укључите је и упишите цијену у подешавањима."
+    }
+}

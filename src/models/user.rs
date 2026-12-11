@@ -31,6 +31,19 @@ pub struct User {
     pub roles: MorphToMany<Role>,
 }
 
+impl User {
+    pub fn is_active(&self) -> bool {
+        self.deactivated_at.is_none()
+    }
+
+    /// The user's choice while the installation still offers it, otherwise the installation's.
+    pub fn current_language(&self) -> Language {
+        self.language
+            .filter(|language| Language::enabled().contains(language))
+            .unwrap_or_else(Language::installation)
+    }
+}
+
 /// Stored lowercase, because Postgres compares strings case-sensitively and sign-in lowercases what's typed.
 impl Hooks for User {
     async fn creating(user: &mut Draft<Self>) -> laravel::Result<()> {

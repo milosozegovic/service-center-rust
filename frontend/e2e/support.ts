@@ -14,8 +14,8 @@ export function stamp(): string {
 }
 
 /**
- * A JSON call in the page's session. Like the SPA, it sends the XSRF cookie back as a header, and a Referer so
- * Sanctum treats it as coming from the app.
+ * A JSON call in the page's session. Like the SPA, it sends the XSRF cookie back as a header, which the API's
+ * `PreventRequestForgery` checks, and a Referer, as the SPA's requests have.
  */
 export async function api<T = any>(
   page: Page,

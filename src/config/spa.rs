@@ -14,7 +14,7 @@ pub struct Spa {
     #[env("APP_LOCALE", default = "sr-Cyrl")]
     pub locale: String,
 
-    /// The languages users can choose in the header (PHP log 006).
+    /// The languages users can choose in the header (PHP log 006); unset, Serbian in both scripts.
     #[env("APP_LANGUAGES", separator = ",")]
     pub languages: Vec<String>,
 }

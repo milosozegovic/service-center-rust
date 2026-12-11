@@ -1,0 +1,5 @@
+{
+    "(and :count more error)": "(и још :count грешака)",
+    "(and :count more errors)": "(и још :count грешака)|(и још :count грешака)|(и још :count грешака)",
+    "The provided password does not match your current password.": "Унели сте лозинку која се не поклапа са Вашом лозинком."
+}

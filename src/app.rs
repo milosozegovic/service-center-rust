@@ -1,11 +1,16 @@
 use laravel::cookie::EncryptCookies;
 use laravel::foundation::ApplicationBuilder;
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, SecurityHeaders};
+use laravel::prelude::*;
 use laravel::session::StartSession;
+use laravel::validation::InvalidInput;
 use laravel::{Application, model};
+use serde_json::json;
 
+use crate::http::middleware::{ensure_user_is_active, security_headers, set_language};
 use crate::models::User;
 use crate::routes;
+use crate::support::validation;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -20,11 +25,29 @@ pub fn configure() -> ApplicationBuilder {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
         .with_middleware(|middleware, _| {
+            // first, so error responses get the headers too
+            middleware.remove::<SecurityHeaders>().prepend(security_headers);
+
+            middleware.web(|web| {
+                web.append(ensure_user_is_active).append(set_language);
+            });
+
             // the SPA's API, like Sanctum's stateful API: the session cookie and CSRF, and JSON for every answer
             middleware.api(|api| {
                 api.append(EncryptCookies::default())
                     .append(StartSession)
-                    .append(PreventRequestForgery::new());
+                    .append(PreventRequestForgery::new())
+                    .append(ensure_user_is_active)
+                    .append(set_language);
+            });
+        })
+        .with_errors(|errors, _| {
+            // Laravel's 422 body, in the request's language
+            errors.render(|invalid: &InvalidInput, request, status| {
+                let errors = validation::without_repeats(invalid);
+                let message = validation::summary(&errors).filter(|_| request.expects_json())?;
+
+                Some((status, Json(json!({ "message": message, "errors": errors }))).into_response())
             });
         })
 }

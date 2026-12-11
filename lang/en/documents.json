@@ -1,0 +1,30 @@
+{
+    "date_format": "d/m/Y",
+    "date_time_format": "d/m/Y H:i",
+    "money": ":amount KM",
+    "with_vat": ":amount incl. VAT",
+    "yes": "yes",
+    "no": "no",
+    "phone": "Tel.",
+    "tax_number": "JIB",
+    "vat_number": "VAT no.",
+    "location": "Location",
+    "intake_slip": {
+        "title": "Intake slip",
+        "number": "Work order no. :number",
+        "received": "Received :date",
+        "client": "Client",
+        "tool": "Tool",
+        "serial_number": "Serial number",
+        "fault": "Fault description",
+        "visible_damage": "Visible damage",
+        "accessories": "Accessories",
+        "no_accessories": "No accessories.",
+        "accessory_serial": "S/N :serial",
+        "under_warranty": "Repair under warranty.",
+        "diagnostic_fee": "If the repair isn't done, a diagnostic fee is charged: :amount.",
+        "client_signature": "Client",
+        "shop_signature": "For the service",
+        "filename": "intake-slip-:number.pdf"
+    }
+}

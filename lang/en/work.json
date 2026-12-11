@@ -1,0 +1,50 @@
+{
+    "order": {
+        "client_id": "client",
+        "status_id": "status",
+        "asset_id": "tool",
+        "location_id": "location",
+        "assigned_to": "technician",
+        "fault_description": "fault description",
+        "visible_damage": "visible damage",
+        "notes": "notes",
+        "under_warranty": "warranty",
+        "client_approved": "client approval",
+        "accessories": "accessories",
+        "accessories.*.description": "accessory description",
+        "accessories.*.serial_number": "accessory serial number"
+    },
+    "status": {
+        "name": "name",
+        "stage": "stage",
+        "color": "color",
+        "archived": "archived"
+    },
+    "numbering": {
+        "prefix": "prefix",
+        "yearly": "yearly number",
+        "next": "next number"
+    },
+    "line": {
+        "kind": "line type",
+        "item_id": "item",
+        "description": "description",
+        "quantity": "quantity",
+        "price": "price",
+        "price_includes_vat": "price includes VAT",
+        "ordered": "ordered",
+        "expected_on": "expected on"
+    },
+    "diagnostic_fee": {
+        "enabled": "diagnostic fee",
+        "price": "diagnostic fee price",
+        "price_includes_vat": "price includes VAT"
+    },
+    "intake_slip": {
+        "terms": "intake slip terms"
+    },
+    "errors": {
+        "last_received": "At least one active status in the \"Received\" stage must remain: new work orders get the first one.",
+        "no_diagnostic_fee": "There's no diagnostic fee: switch it on and enter its price in the settings."
+    }
+}

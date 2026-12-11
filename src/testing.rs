@@ -1,6 +1,10 @@
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
+use crate::enums::core::Role;
+use crate::models::User;
+use crate::models::core::Role as RoleModel;
+
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
 pub fn create() -> Application {
     configure().create()
@@ -39,4 +43,13 @@ pub fn without_seed() -> ApplicationBuilder {
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()
+}
+
+/// Gives a user a role, as spatie's `assignRole` did in the PHP tests.
+pub async fn assign_role(user: &User, role: Role) -> laravel::Result<()> {
+    let role = RoleModel::first_where(RoleModel::name.eq(role))
+        .await?
+        .expect("the installation's roles");
+
+    user.roles().attach(&role).await
 }

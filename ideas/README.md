@@ -24,11 +24,12 @@ This project rebuilds the PHP version of Service Center (Laravel 13 + Angular, i
 | [003](003-database-and-migrations.md) | The same database: schemas, migrations, seeders, importing the PHP data | Accepted (built in Phase 1) |
 | [004](004-local-environment.md) | Local Docker environment at https://service-center-rust.localhost | Proposed (domain accepted, set up) |
 | [005](005-api-contract-and-frontend.md) | The API contract and reusing the Angular frontend | Proposed (frontend copied) |
-| [006](006-auth-and-permissions.md) | Sign-in, sessions, roles and permissions | Proposed |
-| [007](007-languages.md) | Languages on the server: translations, validation messages, documents | Proposed (option a confirmed) |
+| [006](006-auth-and-permissions.md) | Sign-in, sessions, roles and permissions | Proposed (sign-in built) |
+| [007](007-languages.md) | Languages on the server: translations, validation messages, documents | Proposed (option a confirmed, `lang` module built) |
 | [008](008-documents-pdf.md) | PDFs without Dompdf | Proposed (Typst confirmed) |
 | [009](009-tests-and-ci.md) | Tests and CI | Proposed |
 | [010](010-hosting-and-deployment.md) | Hosting and deployment of a Rust binary | Proposed (VPS accepted, `musl` confirmed) |
 | [011](011-roadmap.md) | Roadmap: starting, reaching parity, continuing | Accepted (Phases 0 and 1 done) |
 | [012](012-phase-1-the-database.md) | Phase 1, the database: the plan | Accepted (built) |
+| [013](013-phase-2-sign-in-and-languages.md) | Phase 2, the shell, sign-in and languages: the plan | Accepted (built) |
 | [questions](questions.md) | Open questions and suggestions | Open |

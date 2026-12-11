@@ -1,0 +1,36 @@
+{
+    "client": {
+        "type": "врста клијента",
+        "name": "име или назив",
+        "phone": "телефон",
+        "email": "е-пошта",
+        "address": "адреса",
+        "postal_code": "поштански број",
+        "city": "мјесто",
+        "tax_number": "ЈИБ",
+        "vat_number": "ПДВ број",
+        "notes": "напомена"
+    },
+    "asset": {
+        "client_id": "власник",
+        "asset_type_id": "врста",
+        "brand": "марка",
+        "model": "модел",
+        "identifier": "серијски број",
+        "notes": "напомена"
+    },
+    "asset_type": {
+        "name": "назив",
+        "archived": "архивирано"
+    },
+    "custom_field": {
+        "label": "назив",
+        "type": "врста поља",
+        "options": "опције",
+        "options.*": "опција",
+        "asset_type_id": "врста алата",
+        "required": "обавезно",
+        "searchable": "претраживо",
+        "archived": "архивирано"
+    }
+}

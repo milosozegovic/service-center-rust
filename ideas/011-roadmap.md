@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)); Phase 2 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)); Phase 3 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -105,7 +105,7 @@ Laravel Rust's source (`laravel/rust-framework` at `73866f4`, read on 2026-12-07
 
 **Noted for later:**
 
-- **The framework registers `GET|POST /_workflow/resume`** for its durable workflows. It's to be reviewed in Phase 2, with the other routes nobody asked for.
+- **The framework registers `GET|POST /_workflow/resume`** for its durable workflows. Reviewed in Phase 2: it can't be turned off, and it refuses any URL not signed with `APP_KEY`, which the app never signs ([013](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)).
 - **The `0.x` branch has moved a long way since 0.2.0** (475 files in the framework). An upgrade is likely during the port; per [Q7](questions.md#q7-starting-on-a-beta-framework), it's its own step.
 
 ## Phase 1: the database
@@ -131,6 +131,8 @@ The whole schema and the installation's seed, before any feature. Every later ph
 
 ## Phase 2: the shell, sign-in and languages
 
+The plan: [013](013-phase-2-sign-in-and-languages.md). **Done on 2026-12-12** ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)). The Playwright specs that need later phases' endpoints moved to those phases.
+
 - **PHP sources:**
   - `SpaController`, `UserLanguageController`, `UserResource`;
   - `FortifyServiceProvider` and `Actions/Fortify/*`;
@@ -147,7 +149,7 @@ The whole schema and the installation's seed, before any feature. Every later ph
   - the translation module and the Latin conversion ([007](007-languages.md)).
 - **Frontend:** the changes listed in [005](005-api-contract-and-frontend.md#what-changes-in-the-angular-app).
 - **Done when:**
-  - the Playwright specs `sign-in`, `language` and `phone` pass;
+  - `auth.setup.ts` and the `sign-in` spec's "a wrong password is refused" pass, and a browser check covers the rest, at 390 px too (the other specs need later phases' endpoints);
   - the auth and shell tests are ported;
   - a user imported from the PHP database signs in with their old password.
 
@@ -203,7 +205,7 @@ The first area, which sets the patterns every later one copies, as it did in the
   - PHP log 017.
 - **Done when:**
   - the settings tests pass: the last active owner, location and `received` status, your own account, and sessions ending on deactivation or a new password;
-  - the `technician` Playwright spec passes.
+  - the `technician` Playwright spec passes, and so do the `sign-in` and `language` specs, which create their users with `POST /api/users` ([013](013-phase-2-sign-in-and-languages.md)).
 
 ## Phase 7: inventory, part 1
 
@@ -215,7 +217,7 @@ The first area, which sets the patterns every later one copies, as it did in the
   - PHP log 018.
 - **Done when:**
   - the inventory tests pass: the ledger with `insert … on conflict … returning`, counts locking the balance row, repricing, the part number rules;
-  - the `receipt` Playwright spec passes.
+  - the `receipt` Playwright spec passes, and the `phone` spec, once every page it opens lists real rows ([013](013-phase-2-sign-in-and-languages.md)).
 
 ## Phase 8: parts and labor on work orders
 

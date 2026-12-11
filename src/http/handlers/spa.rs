@@ -1,5 +1,6 @@
 use std::path::Path;
 
+use laravel::auth::Auth;
 use laravel::config::Section;
 use laravel::http::client;
 use laravel::prelude::*;
@@ -8,54 +9,66 @@ use serde_json::{Value, json};
 use tokio::sync::OnceCell;
 
 use crate::config::spa::Spa;
+use crate::enums::core::Language;
+use crate::http::resources::UserResource;
+use crate::models::User;
+use crate::models::core::Setting;
+use crate::support::lang;
 
 /// Signed-out browsers are sent here, so it's a route of its own: a fallback has no URL to redirect to.
 #[laravel::auth::page(login)]
-pub async fn login(spa: Section<Spa>) -> laravel::Result<Response> {
-    shell(&spa).await
+pub async fn login(spa: Section<Spa>, auth: Auth<User>) -> laravel::Result<Response> {
+    shell(&spa, auth).await
 }
 
 /// Every other page URL. A path that looks like a file gets a 404 instead, such as a script an update replaced.
-pub async fn fallback(spa: Section<Spa>, request: Request) -> laravel::Result<Response> {
+pub async fn fallback(spa: Section<Spa>, auth: Auth<User>, request: Request) -> laravel::Result<Response> {
     let last_segment = request.path().rsplit('/').next().unwrap_or_default();
     if Path::new(last_segment).extension().is_some() {
         return Err(laravel::abort(404));
     }
 
-    shell(&spa).await
+    shell(&spa, auth).await
 }
 
 /// Angular's index.html with the page config before `</head>`, never cached.
-async fn shell(spa: &Spa) -> laravel::Result<Response> {
+async fn shell(spa: &Spa, auth: Auth<User>) -> laravel::Result<Response> {
     let tag = format!(
         r#"<script id="app-config" type="application/json">{}</script>"#,
-        script_safe(&page_config(spa))
+        script_safe(&page_config(spa, auth).await?)
     );
     let html = index_html(spa).await?.replacen("</head>", &format!("{tag}</head>"), 1);
 
-    Ok(Html::raw(html).with_header("cache-control", "no-store"))
+    Ok(Html::raw(html).with_header("cache-control", "no-store, private"))
 }
 
-fn page_config(spa: &Spa) -> Value {
+async fn page_config(spa: &Spa, auth: Auth<User>) -> laravel::Result<Value> {
     let app = &laravel::config().app;
+    let business = Setting::read("business").await?;
+    let user = match auth.user().await? {
+        Some(user) => Some(UserResource::load(user).await?),
+        None => None,
+    };
 
-    json!({
+    Ok(json!({
         "app": {
             "name": app.name,
             "env": app.env.as_str(),
+            // the release's, so files the browser keeps (translations) change with it (PHP log 022)
             "version": "dev",
         },
-        // read from core.settings once the settings are ported
+        // the header shows the business's name once it's set (PHP log 017); prices need the VAT setting (PHP log 018)
         "business": {
-            "name": null,
-            "vat_payer": false,
-            "vat_rate": 17,
+            "name": business.get("name").filter(|name| name.as_str().is_none_or(|name| !name.is_empty())),
+            "vat_payer": business.get("vat_payer"),
+            "vat_rate": business.get("vat_rate"),
         },
-        "locale": spa.locale,
-        "languages": spa.languages,
-        "user": null,
+        // set_language has chosen the user's own
+        "locale": lang::current(),
+        "languages": Language::enabled(),
+        "user": user,
         "primeuiLicense": spa.primeui_license.as_deref().filter(|key| !key.is_empty()),
-    })
+    }))
 }
 
 /// JSON that can't close the script tag it sits in, like PHP's JSON_HEX_TAG.

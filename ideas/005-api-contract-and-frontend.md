@@ -122,3 +122,10 @@ Copied with `git archive dd0b4df frontend` from the PHP repository: 191 files, w
 **Not changed yet:** comments naming PHP classes (Fortify, `ClientRequest`, `MoneyTest.php`). Each is updated when the phase that ports its class gives it a Rust module to point to.
 
 **Checked:** the 40 Vitest tests pass, and the app boots against the Rust backend to its sign-in page ([011](011-roadmap.md#phase-0-as-built-2026-12-08), S11).
+
+**Phase 2:**
+
+- `change-password.ts` names `src/http/handlers/core/user_passwords.rs` instead of Fortify.
+- The e2e helper's comment says the XSRF header is for `PreventRequestForgery`, not Sanctum.
+
+No code in the Angular app changed. The SPA reads the new answers as it read PHP's.

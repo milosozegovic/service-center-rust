@@ -1,6 +1,6 @@
 # 007: Languages on the server: translations, validation messages, documents
 
-- **Status:** Proposed. Spike S5 confirmed option a for validation messages ([As built](#as-built-2026-12-08)).
+- **Status:** Proposed. Spike S5 confirmed option a for validation messages ([As built](#as-built-2026-12-08)); Phase 2 built the `lang` module and the helpers ([As built](#as-built-2026-12-12)).
 - **Date:** 2026-12-07
 - **Related:** [002](002-architecture.md), [006](006-auth-and-permissions.md), [008](008-documents-pdf.md), PHP log 006, 014, 021
 
@@ -107,3 +107,21 @@ Spike S5 ([011](011-roadmap.md#phase-0-as-built-2026-12-08)) confirmed **option 
 - Length rules count characters, not bytes, so Cyrillic names aren't cut short.
 
 The `lang` module, the language middleware and the helpers that build the rules come in Phase 2.
+
+## As built (2026-12-12)
+
+Phase 2 built the `lang` module, the language middleware and the validation helpers ([013](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)). Different from the above:
+
+- **Latin's validation messages are laravel-lang's own Latin file,** as the PHP version had them (013, choice 1). Everything else in Latin is derived when the files load.
+  - Derived, the app's own 148 Latin strings come out exactly as PHP's.
+  - Derived, the summary and the current-password mismatch lose laravel-lang's capitals.
+- **English validation and sign-in messages are Laravel 13's own files** (013, choice 2), since the PHP version's `lang/en` didn't have them.
+- **Sentences** such as "The provided password does not match your current password." are keyed by their English text, as in Laravel's JSON files. In English they're their own text.
+- **The request's language is a hidden value in the request's context,** not a task-local of our own. `lang::current()` falls back to `APP_LOCALE` outside a request.
+- **No plural rules:** PHP's selector didn't know `sr_Cyrl`, so the Serbian summary always took its first form.
+- **A missing key isn't reported.** Cyrillic covers every key, and English lacks only the field names in `validation.attributes`, where Laravel too fell back to the field's name.
+- **A value of the wrong type gets the framework's English message:** text in a number field, for example. The framework words it before our rules run, so inputs declare `Option` fields and add `required` themselves, which keeps the messages the SPA can trigger in the user's language.
+- **Still to come:**
+  - sorting with the ICU collation (Phase 3);
+  - the error pages' texts (Phase 10);
+  - the documents' formatting (Phase 9).

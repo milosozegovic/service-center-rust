@@ -1,0 +1,30 @@
+{
+    "date_format": "d.m.Y.",
+    "date_time_format": "d.m.Y. H:i",
+    "money": ":amount KM",
+    "with_vat": ":amount са ПДВ-ом",
+    "yes": "да",
+    "no": "не",
+    "phone": "Тел.",
+    "tax_number": "ЈИБ",
+    "vat_number": "ПДВ број",
+    "location": "Локација",
+    "intake_slip": {
+        "title": "Пријемни лист",
+        "number": "Радни налог бр. :number",
+        "received": "Примљено :date",
+        "client": "Клијент",
+        "tool": "Алат",
+        "serial_number": "Серијски број",
+        "fault": "Опис квара",
+        "visible_damage": "Видљива оштећења",
+        "accessories": "Прибор",
+        "no_accessories": "Без прибора.",
+        "accessory_serial": "сер. бр. :serial",
+        "under_warranty": "Поправка у гаранцији.",
+        "diagnostic_fee": "Ако поправка не буде урађена, наплаћује се дијагностика: :amount.",
+        "client_signature": "Клијент",
+        "shop_signature": "За сервис",
+        "filename": "prijemni-list-:number.pdf"
+    }
+}

@@ -1,0 +1,43 @@
+{
+    "item": {
+        "name": "name",
+        "unit": "unit",
+        "category": "category",
+        "manufacturer": "manufacturer",
+        "part_number": "part number",
+        "sku": "code",
+        "barcode": "barcode",
+        "compatible_models": "compatible models",
+        "price": "selling price",
+        "price_includes_vat": "price includes VAT",
+        "notes": "notes"
+    },
+    "supplier": {
+        "name": "name",
+        "phone": "phone",
+        "email": "email",
+        "notes": "notes",
+        "archived": "archived"
+    },
+    "receipt": {
+        "location_id": "location",
+        "supplier_id": "supplier",
+        "document_number": "document number",
+        "notes": "notes",
+        "lines": "lines",
+        "lines.*.item_id": "item",
+        "lines.*.quantity": "quantity",
+        "lines.*.unit_cost": "purchase price"
+    },
+    "adjustment": {
+        "location_id": "location",
+        "reason": "reason",
+        "quantity": "quantity",
+        "note": "note"
+    },
+    "errors": {
+        "archive_with_stock": "The item still has stock. Bring it to zero with a stock correction first.",
+        "no_change": "This correction doesn't change the stock.",
+        "archive_reserved": "The item is reserved on an open work order."
+    }
+}

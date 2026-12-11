@@ -15,7 +15,7 @@ import { Password } from 'primeng/password';
 import { applyValidationErrors } from '../../../core/http/validation-errors';
 import { FieldError } from '../../../shared/field-error/field-error';
 
-/** Changing your own password through Fortify; your other sessions end (PHP log 017). */
+/** Changing your own password (`src/http/handlers/core/user_passwords.rs`); your other sessions end (PHP log 017). */
 @Component({
   selector: 'app-change-password',
   imports: [ReactiveFormsModule, TranslocoDirective, Button, Dialog, Password, FieldError],

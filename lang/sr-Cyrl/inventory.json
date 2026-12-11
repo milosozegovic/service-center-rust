@@ -1,0 +1,43 @@
+{
+    "item": {
+        "name": "назив",
+        "unit": "јединица мјере",
+        "category": "категорија",
+        "manufacturer": "произвођач",
+        "part_number": "каталошки број",
+        "sku": "шифра",
+        "barcode": "бар-код",
+        "compatible_models": "одговара моделима",
+        "price": "продајна цијена",
+        "price_includes_vat": "цијена са ПДВ-ом",
+        "notes": "напомена"
+    },
+    "supplier": {
+        "name": "назив",
+        "phone": "телефон",
+        "email": "е-пошта",
+        "notes": "напомена",
+        "archived": "архивирано"
+    },
+    "receipt": {
+        "location_id": "локација",
+        "supplier_id": "добављач",
+        "document_number": "број документа",
+        "notes": "напомена",
+        "lines": "ставке",
+        "lines.*.item_id": "артикал",
+        "lines.*.quantity": "количина",
+        "lines.*.unit_cost": "набавна цијена"
+    },
+    "adjustment": {
+        "location_id": "локација",
+        "reason": "разлог",
+        "quantity": "количина",
+        "note": "напомена"
+    },
+    "errors": {
+        "archive_with_stock": "Артикал још има стање. Прво га сведите на нулу корекцијом стања.",
+        "no_change": "Стање се овом корекцијом не мијења.",
+        "archive_reserved": "Артикал је резервисан на отвореном радном налогу."
+    }
+}

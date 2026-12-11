@@ -1,6 +1,6 @@
 # 006: Sign-in, sessions, roles and permissions
 
-- **Status:** Proposed
+- **Status:** Proposed. Sessions and sign-in built in Phase 2 ([As built](#as-built-2026-12-12)); roles and permission checks come in Phase 3.
 - **Date:** 2026-12-07
 - **Related:** [002](002-architecture.md), [003](003-database-and-migrations.md), [005](005-api-contract-and-frontend.md), PHP log 002, 011, 014, 017
 
@@ -98,3 +98,20 @@ Ported from the PHP version:
 - the shell's config for a signed-in and a signed-out user;
 - password changes keeping your own session and ending the others;
 - the **permission table**: every role against every endpoint, the PHP version's 5 × 45 cases, growing with each phase ([009](009-tests-and-ci.md)).
+
+## As built (2026-12-12)
+
+Phase 2 built the sessions, sign-in and middleware parts, as [013](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12) records. Different from the above:
+
+- **`POST /api/login` answers 200 `{"two_factor": false}`,** as Fortify did, not 204.
+- **The throttle counts every attempt,** as Fortify's `throttle:login` did, with `rate_limit::attempt` before the input is validated.
+- **The password is checked with `hash::check`,** and only when the user exists, as PHP did. The framework's `check_login`, which takes as long for an unknown user, isn't public in 0.2.0.
+- **The middleware live in `src/http/middleware/`:**
+  - `security_headers` replaces the framework's own `SecurityHeaders`;
+  - `ensure_user_is_active` and `set_language` run in both groups.
+
+  `maintenance` waits for Phase 10, with the update commands.
+- **`UserResource` lists permissions by id,** as spatie did.
+- **Still to come:**
+  - loading permissions with the user, `user.can(…)`, the policies and the permission table (Phase 3);
+  - the assignee query (Phase 5).

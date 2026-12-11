@@ -40,5 +40,5 @@ USER dev
 
 # rebuild and restart on save (ideas/004)
 CMD ["watchexec", "--restart", "--stop-signal", "SIGTERM", \
-     "--watch", "src", "--watch", "database", "--watch", "Cargo.toml", "--watch", "Cargo.lock", "--watch", ".env", \
+     "--watch", "src", "--watch", "database", "--watch", "lang", "--watch", "Cargo.toml", "--watch", "Cargo.lock", "--watch", ".env", \
      "--", "cargo", "run"]

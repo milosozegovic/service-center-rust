@@ -1,0 +1,36 @@
+{
+    "client": {
+        "type": "client type",
+        "name": "name",
+        "phone": "phone",
+        "email": "email",
+        "address": "address",
+        "postal_code": "postal code",
+        "city": "city",
+        "tax_number": "JIB",
+        "vat_number": "VAT number",
+        "notes": "notes"
+    },
+    "asset": {
+        "client_id": "owner",
+        "asset_type_id": "type",
+        "brand": "brand",
+        "model": "model",
+        "identifier": "serial number",
+        "notes": "notes"
+    },
+    "asset_type": {
+        "name": "name",
+        "archived": "archived"
+    },
+    "custom_field": {
+        "label": "name",
+        "type": "field type",
+        "options": "options",
+        "options.*": "option",
+        "asset_type_id": "tool type",
+        "required": "required",
+        "searchable": "searchable",
+        "archived": "archived"
+    }
+}

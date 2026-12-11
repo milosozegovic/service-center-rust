@@ -1,0 +1,36 @@
+{
+    "business": {
+        "name": "name",
+        "legal_name": "legal name",
+        "address": "address",
+        "postal_code": "postal code",
+        "city": "city",
+        "phone": "phone",
+        "email": "email",
+        "tax_number": "JIB",
+        "vat_number": "VAT number",
+        "vat_payer": "VAT payer",
+        "vat_rate": "VAT rate"
+    },
+    "location": {
+        "name": "name",
+        "address": "address",
+        "phone": "phone",
+        "archived": "archived"
+    },
+    "user": {
+        "name": "full name",
+        "username": "username",
+        "email": "email",
+        "role": "role",
+        "password": "password",
+        "active": "active",
+        "language": "language"
+    },
+    "errors": {
+        "last_location": "At least one active location must remain.",
+        "last_owner": "At least one active owner must remain.",
+        "deactivate_self": "You can't deactivate your own account.",
+        "own_password": "Change your own password from the user menu."
+    }
+}
