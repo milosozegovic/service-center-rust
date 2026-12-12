@@ -15,26 +15,27 @@ pub async fn sync_order_stock(order: &WorkOrder, user_id: Option<u64>) -> larave
         .lock_for_update()
         .get()
         .await?;
-    let stage = WorkOrderStatus::find_or_fail(order.status_id).await?.stage;
 
     for line in lines {
-        sync_line(order, stage, line, user_id).await?;
+        sync_line_stock(order, line, user_id, false).await?;
     }
 
     Ok(())
 }
 
-async fn sync_line(
+/// One line; `removing` puts back what it took, before the line is deleted.
+pub async fn sync_line_stock(
     order: &WorkOrder,
-    stage: WorkStage,
     mut line: WorkOrderLine,
     user_id: Option<u64>,
-) -> laravel::Result<()> {
-    let Some(item_id) = line.item_id else {
-        return Ok(());
+    removing: bool,
+) -> laravel::Result<WorkOrderLine> {
+    let (LineKind::Part, Some(item_id)) = (line.kind, line.item_id) else {
+        return Ok(line);
     };
+    let stage = WorkOrderStatus::find_or_fail(order.status_id).await?.stage;
     let zero = Decimal::from(0);
-    let target = if WorkStage::USED.contains(&stage) {
+    let target = if !removing && WorkStage::USED.contains(&stage) {
         line.quantity.clone()
     } else {
         zero.clone()
@@ -59,7 +60,9 @@ async fn sync_line(
     if change != zero {
         record_stock_movement(movement(order.location_id, -change)).await?;
     }
-    ensure_stock_level(item_id, order.location_id).await?;
+    if !removing {
+        ensure_stock_level(item_id, order.location_id).await?;
+    }
 
     let consumed_location_id = (target != zero).then_some(order.location_id);
     update!(line {
@@ -68,5 +71,5 @@ async fn sync_line(
     })
     .await?;
 
-    Ok(())
+    Ok(line)
 }

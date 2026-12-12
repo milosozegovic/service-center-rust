@@ -92,6 +92,21 @@ pub fn boolean() -> Rule {
     Rule::custom(Value::Boolean).message(t("validation.boolean"))
 }
 
+/// Laravel's `present`: sent, even if empty.
+pub fn present() -> Rule {
+    Rule::present().message(t("validation.present"))
+}
+
+/// Laravel's `date`, for the dates the SPA sends.
+pub fn valid_date() -> Rule {
+    Rule::date().message(t("validation.date"))
+}
+
+/// Laravel's `required_if_accepted`, for a field that's required because the other one is accepted.
+pub fn required_if_accepted(other: &str) -> Rule {
+    Rule::required().message(replace(&t("validation.required_if_accepted"), &[("other", other)]))
+}
+
 /// Laravel's `date_format:Y-m-d`.
 pub fn date() -> Rule {
     Rule::custom(Value::Date).message(t("validation.date_format"))

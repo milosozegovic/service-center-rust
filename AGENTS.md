@@ -50,7 +50,7 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
   - Input structs add their rules in `ValidatesRequest::rules` with the helpers in `support::validation`, which attach Laravel's message in the request's language.
   - They name each field with `v::attribute`, and declare fields as `Option` with `v::required()`: the framework words a field that doesn't decode in English, before those rules run.
   - A rule added for a path inside a list or map (`accessories.0.serial_number`) needs `.nullable(path)` when the value may be `null`; only the struct's own `Option` fields are nullable by their type.
-  - A field a `PUT` may leave out, keeping its value as PHP's `fill` did, is a `Sometimes`.
+  - A field a `PUT` may leave out, keeping its value as PHP's `fill` did, is a `Sometimes`, unless it's sometimes required: a missing `Sometimes` skips `required` too, so that one stays an `Option` (`ideas/019`).
   - A check PHP made after its rules (`withValidator`) is a `v::refuse` rule on its field when PHP ran it whatever the rules said, or `invalid!` in the handler when PHP skipped it once a rule had failed (`ideas/017`).
 - **Each area copies the clients' patterns** (`ideas/014`):
   - lists answer `Paginated<T>`, and check their query with `v::check_query`, so a bad value is a 422 as in PHP;

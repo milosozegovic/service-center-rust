@@ -106,15 +106,16 @@ async fn first_location() -> laravel::Result<u64> {
         .ok_or_else(|| laravel::Error::msg("no active location"))
 }
 
-struct Fee {
-    net: Decimal,
-    gross: Decimal,
-    includes_vat: bool,
-    rate: Decimal,
+/// The diagnostic fee as a work order copies it: both amounts, which one was typed, and today's rate.
+pub struct Fee {
+    pub net: Decimal,
+    pub gross: Decimal,
+    pub includes_vat: bool,
+    pub rate: Decimal,
 }
 
 /// The fee from the setting, while it's on (PHP log 019).
-async fn diagnostic_fee() -> laravel::Result<Option<Fee>> {
+pub async fn diagnostic_fee() -> laravel::Result<Option<Fee>> {
     let setting = Setting::read("work_orders.diagnostic_fee").await?;
     let price = setting
         .get("price")

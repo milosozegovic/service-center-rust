@@ -9,7 +9,7 @@ use crate::http::handlers::core::{
 use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
 use crate::http::handlers::inventory::{item_movements, items, receipts, stock_adjustments, suppliers, units};
 use crate::http::handlers::work::{
-    assignees, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
+    assignees, diagnostic_fees, lines, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
 };
 
 /// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
@@ -77,6 +77,12 @@ use crate::http::handlers::work::{
         suppliers::index,
         suppliers::store,
         suppliers::update,
+        lines::store,
+        lines::update,
+        lines::destroy,
+        diagnostic_fees::choose,
+        diagnostic_fees::show,
+        diagnostic_fees::update,
     ),
     components(responses(
         ValidationException,

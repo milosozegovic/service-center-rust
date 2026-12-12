@@ -2,18 +2,21 @@ mod common;
 
 use app::actions::work::{Intake, create_work_order};
 use app::enums::core::{Permission, Role};
+use app::enums::work::LineKind;
 use app::models::User;
 use app::models::crm::Asset;
 use app::models::inventory::{Item, Unit};
+use app::models::work::WorkOrderLine;
 use app::testing::assign_role;
 use common::assert_described;
 use laravel::model::create;
+use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
 
 /// Each role against each area's endpoints, as the PHP version's `PermissionsTest`: a role gets 403 exactly when
 /// `Role::permissions()` doesn't give it the endpoint's permission. A permitted request may still be refused by
 /// validation, since the bodies are empty. Each phase adds its rows (ideas/009).
-const ENDPOINTS: [(&str, &str, Permission, &str); 38] = [
+const ENDPOINTS: [(&str, &str, Permission, &str); 44] = [
     ("GET", "/api/clients", Permission::ClientsView, "clients.index"),
     ("GET", "/api/clients/{client}", Permission::ClientsView, "clients.show"),
     ("POST", "/api/clients", Permission::ClientsCreate, "clients.store"),
@@ -152,6 +155,42 @@ const ENDPOINTS: [(&str, &str, Permission, &str); 38] = [
         Permission::InventoryAdjust,
         "items.adjustments",
     ),
+    (
+        "POST",
+        "/api/work-orders/{order}/lines",
+        Permission::WorkOrdersUpdate,
+        "work-orders.lines.store",
+    ),
+    (
+        "PUT",
+        "/api/work-orders/{order}/lines/{line}",
+        Permission::WorkOrdersUpdate,
+        "work-orders.lines.update",
+    ),
+    (
+        "DELETE",
+        "/api/work-orders/{order}/lines/{line}",
+        Permission::WorkOrdersUpdate,
+        "work-orders.lines.destroy",
+    ),
+    (
+        "PUT",
+        "/api/work-orders/{order}/diagnostic-fee",
+        Permission::WorkOrdersUpdate,
+        "work-orders.diagnostic-fee",
+    ),
+    (
+        "GET",
+        "/api/settings/diagnostic-fee",
+        Permission::SettingsManage,
+        "settings.diagnostic-fee.show",
+    ),
+    (
+        "PUT",
+        "/api/settings/diagnostic-fee",
+        Permission::SettingsManage,
+        "settings.diagnostic-fee.update",
+    ),
 ];
 
 #[laravel::test]
@@ -184,7 +223,19 @@ async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()
                 part_number: "608ZZ",
             })
             .await?;
+            let line = create!(WorkOrderLine {
+                order_id: order.id,
+                kind: LineKind::Labor,
+                description: "Чишћење",
+                quantity: Decimal::from(1),
+                unit_price_net: Decimal::from(10),
+                unit_price_gross: Decimal::from(10),
+                price_includes_vat: true,
+                vat_rate: Decimal::from(0),
+            })
+            .await?;
             let uri = uri
+                .replace("{line}", &line.id.to_string())
                 .replace("{item}", &item.id.to_string())
                 .replace("{client}", &asset.client_id.to_string())
                 .replace("{asset}", &asset.id.to_string())
