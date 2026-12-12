@@ -16,7 +16,7 @@ use laravel::testing::prelude::*;
 /// Each role against each area's endpoints, as the PHP version's `PermissionsTest`: a role gets 403 exactly when
 /// `Role::permissions()` doesn't give it the endpoint's permission. A permitted request may still be refused by
 /// validation, since the bodies are empty. Each phase adds its rows (ideas/009).
-const ENDPOINTS: [(&str, &str, Permission, &str); 44] = [
+const ENDPOINTS: [(&str, &str, Permission, &str); 47] = [
     ("GET", "/api/clients", Permission::ClientsView, "clients.index"),
     ("GET", "/api/clients/{client}", Permission::ClientsView, "clients.show"),
     ("POST", "/api/clients", Permission::ClientsCreate, "clients.store"),
@@ -191,6 +191,25 @@ const ENDPOINTS: [(&str, &str, Permission, &str); 44] = [
         Permission::SettingsManage,
         "settings.diagnostic-fee.update",
     ),
+    // a session route outside the API description (ideas/020)
+    (
+        "GET",
+        "/documents/work-orders/{order}/intake-slip",
+        Permission::WorkOrdersView,
+        "",
+    ),
+    (
+        "GET",
+        "/api/settings/intake-slip",
+        Permission::SettingsManage,
+        "settings.intake-slip.show",
+    ),
+    (
+        "PUT",
+        "/api/settings/intake-slip",
+        Permission::SettingsManage,
+        "settings.intake-slip.update",
+    ),
 ];
 
 #[laravel::test]
@@ -255,7 +274,7 @@ async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()
                 "{role:?} {method} {uri}: {}",
                 response.status()
             );
-            if response.status().is_success() {
+            if response.status().is_success() && !operation.is_empty() {
                 assert_described(&response, operation);
             }
         }

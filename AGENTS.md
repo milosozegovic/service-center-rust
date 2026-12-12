@@ -17,6 +17,7 @@ A management system for small service businesses: work orders, clients and their
   - `models/`, `enums/`, `policies/`, `actions/`, `support/`, `console/`.
 - `src/http/handlers/spa.rs` serves Angular's `index.html` with the page config for every page URL.
 - `src/http/openapi.rs` is the API description, with the PHP version's operation ids and schema names (`ideas/014`).
+- `src/documents/` renders PDFs with Typst from the templates and fonts in `resources/documents/`, compiled in; the templates get their data as JSON, already formatted (`ideas/008`, `ideas/020`).
 - `database/migrations/` holds Rust migrations with the PHP migrations' names. `database/seeders/` holds the seeders, `database/templates/` the industry template, and `database/php-schema.sql` the PHP version's schema, which the Rust one is checked against.
 - `bin/` holds the scripts behind `make schema-diff` and `make import-php-data`.
 - `lang/` holds the server's texts as JSON, compiled in: `sr-Cyrl/` and `en/`, converted from the PHP version's `lang/`, and `sr-Latn/validation.json`. The rest of Latin is derived from Cyrillic when the files load (`ideas/013`).
@@ -46,7 +47,7 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
 - **Keep the frontend contract.** The JSON (field names, wrappers, pagination, 422 errors, status codes) matches the PHP version. Changing the Angular app is the last resort, and it's recorded in `ideas/005`.
 - **Database:** tables live in per-domain schemas (`crm.clients`), with foreign keys naming the schema and `timestamptz` set with raw SQL (`ideas/003-database-and-migrations.md`).
 - **Money:** `laravel::numeric::Decimal`, never floats. Round with `support::decimal::round_half_up`.
-- **Texts users see** (validation messages, errors, documents) are in the user's language (`ideas/007-languages.md`), through `support::lang::t`.
+- **Texts users see** (validation messages, errors) are in the user's language (`ideas/007-languages.md`), through `support::lang::t`. Documents are in the business's, through `documents::Format` (`ideas/020`).
   - Input structs add their rules in `ValidatesRequest::rules` with the helpers in `support::validation`, which attach Laravel's message in the request's language.
   - They name each field with `v::attribute`, and declare fields as `Option` with `v::required()`: the framework words a field that doesn't decode in English, before those rules run.
   - A rule added for a path inside a list or map (`accessories.0.serial_number`) needs `.nullable(path)` when the value may be `null`; only the struct's own `Option` fields are nullable by their type.

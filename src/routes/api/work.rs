@@ -1,7 +1,8 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::work::{
-    assignees, diagnostic_fees, lines, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
+    assignees, diagnostic_fees, intake_slips, lines, status_changes, summary, work_order_numbering,
+    work_order_statuses, work_orders,
 };
 
 pub fn routes(route: &mut Router) {
@@ -9,6 +10,8 @@ pub fn routes(route: &mut Router) {
     route.put("/settings/work-order-numbering", work_order_numbering::update);
     route.get("/settings/diagnostic-fee", diagnostic_fees::show);
     route.put("/settings/diagnostic-fee", diagnostic_fees::update);
+    route.get("/settings/intake-slip", intake_slips::settings);
+    route.put("/settings/intake-slip", intake_slips::update_settings);
 
     route.put("/work-order-statuses/order", work_order_statuses::order);
     route.get("/work-order-statuses", work_order_statuses::index);

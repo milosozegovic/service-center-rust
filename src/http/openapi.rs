@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 use utoipa::openapi::OpenApi as Document;
+use utoipa::openapi::{RefOr, Required};
 use utoipa::{Modify, OpenApi, ToResponse};
 
 use crate::http::handlers::core::{
@@ -9,7 +10,8 @@ use crate::http::handlers::core::{
 use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
 use crate::http::handlers::inventory::{item_movements, items, receipts, stock_adjustments, suppliers, units};
 use crate::http::handlers::work::{
-    assignees, diagnostic_fees, lines, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
+    assignees, diagnostic_fees, intake_slips, lines, status_changes, summary, work_order_numbering,
+    work_order_statuses, work_orders,
 };
 
 /// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
@@ -83,6 +85,8 @@ use crate::http::handlers::work::{
         diagnostic_fees::choose,
         diagnostic_fees::show,
         diagnostic_fees::update,
+        intake_slips::settings,
+        intake_slips::update_settings,
     ),
     components(responses(
         ValidationException,
@@ -97,10 +101,21 @@ pub struct ApiDoc;
 struct AsScrambleHadIt;
 
 impl Modify for AsScrambleHadIt {
-    /// `GET /user` was a closure route without a name, so the SPA's types have it under its path, without an id.
     fn modify(&self, document: &mut Document) {
+        // `GET /user` was a closure route without a name, so the SPA's types have it under its path, without an id
         if let Some(operation) = document.paths.paths.get_mut("/user").and_then(|path| path.get.as_mut()) {
             operation.operation_id = None;
+        }
+
+        // a body whose fields are all optional was optional itself
+        if let Some(RefOr::T(body)) = document
+            .paths
+            .paths
+            .get_mut("/settings/intake-slip")
+            .and_then(|path| path.put.as_mut())
+            .and_then(|operation| operation.request_body.as_mut())
+        {
+            body.required = Some(Required::False);
         }
     }
 }

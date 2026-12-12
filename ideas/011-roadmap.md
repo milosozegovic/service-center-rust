@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), Phase 6 on 2026-12-12 ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)), Phase 7 on 2026-12-12 ([As built](018-phase-7-inventory.md#as-built-2026-12-12)), Phase 8 on 2026-12-13 ([As built](019-phase-8-parts-and-labor.md#as-built-2026-12-13)); Phase 9 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), Phase 6 on 2026-12-12 ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)), Phase 7 on 2026-12-12 ([As built](018-phase-7-inventory.md#as-built-2026-12-12)), Phase 8 on 2026-12-13 ([As built](019-phase-8-parts-and-labor.md#as-built-2026-12-13)), Phase 9 on 2026-12-13 ([As built](020-phase-9-intake-slip.md#as-built-2026-12-13)); Phase 10 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -240,6 +240,8 @@ The plan: [019](019-phase-8-parts-and-labor.md). **Done on 2026-12-13** ([As bui
   - the `parts` Playwright spec passes.
 
 ## Phase 9: the intake slip
+
+The plan: [020](020-phase-9-intake-slip.md). **Done on 2026-12-13** ([As built](020-phase-9-intake-slip.md#as-built-2026-12-13)). All 13 Playwright tests pass. Five of Fortify's operations, which no screen calls, are left for the email provider ([questions](questions.md)).
 
 - **PHP sources:**
   - `Documents/*`, `IntakeSlipController`, `IntakeSlipSettingsController`;

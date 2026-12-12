@@ -1,5 +1,6 @@
 pub mod assignees;
 pub mod diagnostic_fees;
+pub mod intake_slips;
 pub mod lines;
 pub mod status_changes;
 pub mod summary;

@@ -1,6 +1,6 @@
 # 008: PDFs without Dompdf
 
-- **Status:** Proposed. Spike S8 confirmed Typst ([As built](#as-built-2026-12-08)).
+- **Status:** Accepted. Spike S8 confirmed Typst ([As built](#as-built-2026-12-08)), and Phase 9 built the intake slip with it ([020](020-phase-9-intake-slip.md#as-built-2026-12-13)).
 - **Date:** 2026-12-07
 - **Related:** [007](007-languages.md), PHP log 021
 
@@ -56,3 +56,4 @@ Spike S8 ([011](011-roadmap.md#phase-0-as-built-2026-12-08)):
 - **Speed and size:** it rendered in about 40 ms, and the PDF is 30 KB with selectable text.
 - **The fonts:** DejaVu Sans regular and bold. The spike read Debian's copies, and Phase 9 embeds them from `resources/documents/fonts/`.
 - **The cost:** Typst adds about 40 seconds to a clean build. It's added when Phase 9 starts, not before.
+- **Phase 9** built it as above, with `resources/documents/` for the templates and fonts ([020](020-phase-9-intake-slip.md#as-built-2026-12-13)). The tests check the slip's data and read the PDF's text back, and the PDF was compared by eye with the PHP version's.

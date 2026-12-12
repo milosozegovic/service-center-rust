@@ -26,10 +26,10 @@ This project rebuilds the PHP version of Service Center (Laravel 13 + Angular, i
 | [005](005-api-contract-and-frontend.md) | The API contract and reusing the Angular frontend | Proposed (frontend copied) |
 | [006](006-auth-and-permissions.md) | Sign-in, sessions, roles and permissions | Proposed (sign-in built) |
 | [007](007-languages.md) | Languages on the server: translations, validation messages, documents | Proposed (option a confirmed, `lang` module built) |
-| [008](008-documents-pdf.md) | PDFs without Dompdf | Proposed (Typst confirmed) |
+| [008](008-documents-pdf.md) | PDFs without Dompdf | Accepted (built in Phase 9) |
 | [009](009-tests-and-ci.md) | Tests and CI | Proposed |
 | [010](010-hosting-and-deployment.md) | Hosting and deployment of a Rust binary | Proposed (VPS accepted, `musl` confirmed) |
-| [011](011-roadmap.md) | Roadmap: starting, reaching parity, continuing | Accepted (Phases 0 to 8 done) |
+| [011](011-roadmap.md) | Roadmap: starting, reaching parity, continuing | Accepted (Phases 0 to 9 done) |
 | [012](012-phase-1-the-database.md) | Phase 1, the database: the plan | Accepted (built) |
 | [013](013-phase-2-sign-in-and-languages.md) | Phase 2, the shell, sign-in and languages: the plan | Accepted (built) |
 | [014](014-phase-3-clients-and-api-conventions.md) | Phase 3, clients, permissions and the API conventions: the plan | Accepted (built) |
@@ -38,4 +38,5 @@ This project rebuilds the PHP version of Service Center (Laravel 13 + Angular, i
 | [017](017-phase-6-settings-and-users.md) | Phase 6, settings and users: the plan | Accepted (built) |
 | [018](018-phase-7-inventory.md) | Phase 7, inventory, part 1: the plan | Accepted (built) |
 | [019](019-phase-8-parts-and-labor.md) | Phase 8, parts and labor on work orders: the plan | Accepted (built) |
+| [020](020-phase-9-intake-slip.md) | Phase 9, the intake slip: the plan | Accepted (built) |
 | [questions](questions.md) | Open questions and suggestions | Open |

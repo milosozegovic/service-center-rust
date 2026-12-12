@@ -32,6 +32,7 @@ The working list for our discussions. Each item gives the question, why it matte
 **New with the port:**
 
 - **Email provider** (after parity): Laravel Rust only sends through Resend or Amazon SES, and has no SMTP transport. **Resend ★** for its simplicity, SES if the servers end up on AWS. Writing an SMTP transport with `lettre` is possible if a business must use its own mail server.
+- **Fortify's unused routes** ([020](020-phase-9-intake-slip.md#as-built-2026-12-13)): the PHP version's types still have five operations no screen calls: `password.email` (forgot password), `password.update` (reset it), `user-profile-information.update`, `password.confirmation` and `password.confirm.store`. Fortify registered them, and the first two need email. **Left out until the email provider ★,** when the password reset screens come, and recorded in [005](005-api-contract-and-frontend.md) as a difference until then. The other way is to port them now, with a reset that can't send its link.
 - **The roles tables** ([006](006-auth-and-permissions.md#roles-and-permissions)): kept in spatie/laravel-permission's shape for parity. Simplifying them (for example a `role` column on `users`) is a candidate for after parity.
 
 ## Suggestions (no decision needed now)
