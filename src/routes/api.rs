@@ -6,6 +6,7 @@ use crate::http::handlers::core::{current_user, sessions, user_languages, user_p
 
 mod core;
 mod crm;
+mod inventory;
 mod work;
 
 pub fn routes(route: &mut Router) {
@@ -24,6 +25,7 @@ pub fn routes(route: &mut Router) {
 
         core::routes(route);
         crm::routes(route);
+        inventory::routes(route);
         work::routes(route);
     });
 

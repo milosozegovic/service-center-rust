@@ -2,7 +2,7 @@ use laravel::http::Created;
 use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::routing::Bound;
-use laravel::validation::{DatabaseRules, Rule, Rules, ValidatesRequest};
+use laravel::validation::{DatabaseRules, Rule, Rules, Sometimes, ValidatesRequest};
 use utoipa::ToSchema;
 
 use crate::actions::core::{last_position, reorder};
@@ -22,8 +22,10 @@ use crate::support::validation as v;
 pub struct LocationRequest {
     #[schema(value_type = String, required = true)]
     name: Option<String>,
-    address: Option<String>,
-    phone: Option<String>,
+    #[schema(value_type = Option<String>, required = false)]
+    address: Sometimes<Option<String>>,
+    #[schema(value_type = Option<String>, required = false)]
+    phone: Sometimes<Option<String>>,
     /// An archived location isn't offered at intake; its work orders keep it. Ignored when adding one.
     #[schema(value_type = bool, required = false)]
     archived: Option<bool>,
@@ -127,8 +129,8 @@ pub async fn index() -> laravel::Result<Json<Data<Vec<LocationResource>>>> {
 pub async fn store(Valid(input): Valid<LocationRequest>) -> laravel::Result<Created<Data<LocationResource>>> {
     let location = create!(Location {
         name: input.name.expect("required"),
-        address: input.address,
-        phone: input.phone,
+        address: input.address.present().cloned().flatten(),
+        phone: input.phone.present().cloned().flatten(),
         position: last_position("core.locations").await?,
     })
     .await?;
@@ -160,10 +162,13 @@ pub async fn update(
         Some(archived) => archived_at(location.archived_at, archived),
         None => location.archived_at,
     };
+    // as PHP's fill: what the request leaves out keeps its value
+    let address = input.address.present().cloned().unwrap_or(location.address.clone());
+    let phone = input.phone.present().cloned().unwrap_or(location.phone.clone());
     update!(location {
         name: input.name.expect("required"),
-        address: input.address,
-        phone: input.phone,
+        address: address,
+        phone: phone,
         archived_at: archived,
     })
     .await?;

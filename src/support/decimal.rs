@@ -1,4 +1,15 @@
 use laravel::numeric::Decimal;
+use serde_json::Value;
+
+/// An amount or quantity from a validated request value, a JSON number or numeric text, as the PHP version's
+/// `Decimal::of`. JSON numbers arrive as floats, whose shortest text is exact for the few decimals the rules allow.
+pub fn of(value: &Value) -> Option<Decimal> {
+    match value {
+        Value::Number(number) => number.to_string().parse().ok(),
+        Value::String(text) => text.trim().parse().ok(),
+        _ => None,
+    }
+}
 
 /// Rounds half away from zero, as the PHP version and Postgres's `round()` do. `Decimal::round` rounds half to even.
 pub fn round_half_up(value: &Decimal, places: i64) -> Decimal {

@@ -58,7 +58,7 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
   - archived rows are bound with `Bound<Active<T>>`;
   - policies check `User::has_permission`, and settings go through `SettingsPolicy::manage`;
   - each handler carries a `#[utoipa::path]` with the PHP operation id;
-  - each resource gets `described!`, so `{"data": …}` and lists refer to it as Scramble did (`ideas/015`), and `WithRelations` marks list items that Scramble typed as `X & Record<string, never>` (`ideas/016`);
+  - each resource gets `described!`, so `{"data": …}` and lists refer to it as Scramble did (`ideas/015`), and `WithRelations` marks records, in a list or alone, that Scramble typed as `X & Record<string, never>` (`ideas/016`, `ideas/018`);
   - settings lists use `actions::core::reorder` and `models::archivable`;
   - the permission table gains the area's rows.
 - **Code style:**

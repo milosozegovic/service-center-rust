@@ -6,6 +6,7 @@ use crate::support::serbian_latin;
 mod default_user;
 mod demo;
 mod industry_template;
+mod inventory_demo;
 mod location;
 mod roles;
 mod units;

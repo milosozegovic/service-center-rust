@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), Phase 6 on 2026-12-12 ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)); Phase 7 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), Phase 6 on 2026-12-12 ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)), Phase 7 on 2026-12-12 ([As built](018-phase-7-inventory.md#as-built-2026-12-12)); Phase 8 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -215,6 +215,8 @@ The plan: [017](017-phase-6-settings-and-users.md). **Done on 2026-12-12** ([As 
 
 ## Phase 7: inventory, part 1
 
+The plan: [018](018-phase-7-inventory.md). **Done on 2026-12-12** ([As built](018-phase-7-inventory.md#as-built-2026-12-12)), with `MarkArrivedParts` and what open work orders reserve brought forward from Phase 8.
+
 - **PHP sources:**
   - `Item*`, `Receipt*`, `Supplier*`, `Unit*` and `StockAdjustment*` controllers, requests and resources;
   - `Actions/Inventory/*` (the ledger's `RecordStockMovement` came in Phase 5, `RepriceItems` in Phase 6), `Support/Decimal`; `Support/Money` came in Phase 5 ([016](016-phase-5-work-orders.md));
@@ -229,7 +231,7 @@ The plan: [017](017-phase-6-settings-and-users.md). **Done on 2026-12-12** ([As 
 
 - **PHP sources:**
   - `WorkOrderLineController`, `WorkOrderDiagnosticFeeController`, `DiagnosticFeeController`;
-  - `Actions/Work/MarkArrivedParts`; `SyncOrderStock` came in Phase 5 ([016](016-phase-5-work-orders.md));
+  - `SyncOrderStock` came in Phase 5 ([016](016-phase-5-work-orders.md)), and `MarkArrivedParts` in Phase 7 ([018](018-phase-7-inventory.md));
   - PHP log 019.
 - **Done when:**
   - the lines, stock, ordered-parts and diagnostic-fee tests pass;

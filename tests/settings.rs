@@ -293,6 +293,28 @@ async fn adds_a_location_refusing_a_name_thats_already_taken_in_either_script(ap
     Ok(())
 }
 
+/// As PHP's `fill`: an edit that leaves a field out keeps its value, and one that sends it empty clears it.
+#[laravel::test]
+async fn keeps_what_a_location_edit_leaves_out(app: Application) -> laravel::Result<()> {
+    let user = owner().await?;
+    let added = app
+        .post("/api/locations")
+        .acting_as(&user)
+        .json(json!({ "name": "Филијала", "address": "Краља Петра 1", "phone": "051/111-222" }))
+        .await;
+    let url = format!("/api/locations/{}", added.json()["data"]["id"]);
+
+    app.put(&url)
+        .acting_as(&user)
+        .json(json!({ "name": "Филијала Центар", "phone": null }))
+        .await
+        .assert_ok()
+        .assert_json_path("data.address", "Краља Петра 1")
+        .assert_json_path("data.phone", Value::Null);
+
+    Ok(())
+}
+
 #[laravel::test]
 async fn keeps_at_least_one_active_location(app: Application) -> laravel::Result<()> {
     let user = owner().await?;

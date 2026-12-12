@@ -7,6 +7,7 @@ use crate::http::handlers::core::{
     business_profile, current_user, locations, sessions, user_languages, user_passwords, users,
 };
 use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
+use crate::http::handlers::inventory::{item_movements, items, receipts, stock_adjustments, suppliers, units};
 use crate::http::handlers::work::{
     assignees, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
 };
@@ -61,6 +62,21 @@ use crate::http::handlers::work::{
         users::index,
         users::store,
         users::update,
+        units::index,
+        units::categories,
+        items::index,
+        items::store,
+        items::show,
+        items::update,
+        items::destroy,
+        item_movements::index,
+        stock_adjustments::store,
+        receipts::index,
+        receipts::store,
+        receipts::show,
+        suppliers::index,
+        suppliers::store,
+        suppliers::update,
     ),
     components(responses(
         ValidationException,

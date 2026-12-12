@@ -134,6 +134,8 @@ Everything above, with both recommended choices.
 - **`decimal:0,2` also refuses what isn't a number,** so `"abc"` gets both `numeric`'s and `decimal`'s messages, as in PHP.
 - **The business setting keeps `vat_rate` as a JSON number,** as PHP's `+ 0` did: `17` stays an integer and `"17.5"` becomes `17.5`.
 
+**Corrected later:** an edit that left out a location's address or phone cleared it, where PHP's `fill` kept it. Phase 7 fixed it ([018](018-phase-7-inventory.md#as-built-2026-12-12)).
+
 **Left for later:**
 
 - `GET`/`PUT /api/settings/diagnostic-fee` and `/api/settings/intake-slip` come with Phases 8 and 9. Until then the work-order settings page shows an error toast for each, and its other sections work.

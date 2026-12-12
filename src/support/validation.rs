@@ -35,12 +35,24 @@ pub fn integer() -> Rule {
     Rule::custom(Integer::Any).message(t("validation.integer"))
 }
 
-pub fn at_least(min: i64) -> Rule {
-    Rule::custom(Integer::AtLeast(min)).message(t("validation.min.numeric"))
+/// Laravel's `min` for a number; the bound is written into the message as given, such as `-1000000`.
+pub fn at_least(min: impl std::fmt::Display) -> Rule {
+    Rule::custom(Integer::AtLeast(min.to_string())).message(t("validation.min.numeric"))
 }
 
-pub fn at_most(max: i64) -> Rule {
-    Rule::custom(Integer::AtMost(max)).message(t("validation.max.numeric"))
+/// Laravel's `max` for a number, such as `99999999.99`.
+pub fn at_most(max: impl std::fmt::Display) -> Rule {
+    Rule::custom(Integer::AtMost(max.to_string())).message(t("validation.max.numeric"))
+}
+
+/// Laravel's `gt` for a number. What isn't a number fails it too.
+pub fn greater_than(value: impl std::fmt::Display) -> Rule {
+    Rule::custom(Integer::Above(value.to_string())).message(t("validation.gt.numeric"))
+}
+
+/// Laravel's `not_in:0`: any way of writing zero.
+pub fn not_zero() -> Rule {
+    Rule::custom(Integer::NotZero).message(t("validation.not_in"))
 }
 
 pub fn string() -> Rule {
@@ -194,8 +206,10 @@ pub async fn check_query(query: &impl serde::Serialize, rules: Rules) -> laravel
 
 enum Integer {
     Any,
-    AtLeast(i64),
-    AtMost(i64),
+    AtLeast(String),
+    AtMost(String),
+    Above(String),
+    NotZero,
     /// At most this many decimal places.
     Places(u32),
 }
@@ -205,24 +219,33 @@ impl ValidationRule for Integer {
         let Some(value) = field.value else {
             return Ok(());
         };
-        // Laravel's `decimal` refuses what isn't a number; the others leave that to `numeric` and `integer`
+        // Laravel's `decimal` and `gt` refuse what isn't a number; the others leave that to `numeric` and `integer`
         let text = match (self, number_text(value)) {
             (_, Some(text)) => text,
             (Self::Places(places), None) => {
                 return Err(field.reject(Message::new(":attribute").with("decimal", format!("0-{places}"))));
             }
+            (Self::Above(bound), None) => {
+                return Err(field.reject(Message::new(":attribute").with("value", bound.clone())));
+            }
             (_, None) => return Ok(()),
         };
         let text = text.trim();
+        let number = text.parse::<f64>().ok().filter(|number| number.is_finite());
+        let bound = |bound: &str| bound.parse::<f64>().expect("a numeric bound");
 
         match self {
             Self::Any if text.parse::<i64>().is_err() => Err(field.reject(":attribute")),
-            Self::AtLeast(min) if text.parse::<f64>().is_ok_and(|number| number < *min as f64) => {
-                Err(field.reject(Message::new(":attribute").with("min", min.to_string())))
+            Self::AtLeast(min) if number.is_some_and(|number| number < bound(min)) => {
+                Err(field.reject(Message::new(":attribute").with("min", min.clone())))
             }
-            Self::AtMost(max) if text.parse::<f64>().is_ok_and(|number| number > *max as f64) => {
-                Err(field.reject(Message::new(":attribute").with("max", max.to_string())))
+            Self::AtMost(max) if number.is_some_and(|number| number > bound(max)) => {
+                Err(field.reject(Message::new(":attribute").with("max", max.clone())))
             }
+            Self::Above(value) if !number.is_some_and(|number| number > bound(value)) => {
+                Err(field.reject(Message::new(":attribute").with("value", value.clone())))
+            }
+            Self::NotZero if number == Some(0.0) => Err(field.reject(":attribute")),
             Self::Places(places) if !has_places(text, *places) => {
                 Err(field.reject(Message::new(":attribute").with("decimal", format!("0-{places}"))))
             }

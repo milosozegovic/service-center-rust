@@ -4,6 +4,7 @@ use app::actions::work::{Intake, create_work_order};
 use app::enums::core::{Permission, Role};
 use app::models::User;
 use app::models::crm::Asset;
+use app::models::inventory::{Item, Unit};
 use app::testing::assign_role;
 use common::assert_described;
 use laravel::model::create;
@@ -12,7 +13,7 @@ use laravel::testing::prelude::*;
 /// Each role against each area's endpoints, as the PHP version's `PermissionsTest`: a role gets 403 exactly when
 /// `Role::permissions()` doesn't give it the endpoint's permission. A permitted request may still be refused by
 /// validation, since the bodies are empty. Each phase adds its rows (ideas/009).
-const ENDPOINTS: [(&str, &str, Permission, &str); 27] = [
+const ENDPOINTS: [(&str, &str, Permission, &str); 38] = [
     ("GET", "/api/clients", Permission::ClientsView, "clients.index"),
     ("GET", "/api/clients/{client}", Permission::ClientsView, "clients.show"),
     ("POST", "/api/clients", Permission::ClientsCreate, "clients.store"),
@@ -125,10 +126,37 @@ const ENDPOINTS: [(&str, &str, Permission, &str); 27] = [
     ),
     ("GET", "/api/users", Permission::UsersManage, "users.index"),
     ("POST", "/api/users", Permission::UsersManage, "users.store"),
+    ("GET", "/api/items", Permission::InventoryView, "items.index"),
+    ("GET", "/api/items/{item}", Permission::InventoryView, "items.show"),
+    (
+        "GET",
+        "/api/items/{item}/movements",
+        Permission::InventoryView,
+        "items.movements",
+    ),
+    ("GET", "/api/receipts", Permission::InventoryView, "receipts.index"),
+    ("GET", "/api/suppliers", Permission::InventoryView, "suppliers.index"),
+    ("POST", "/api/items", Permission::InventoryUpdate, "items.store"),
+    ("PUT", "/api/items/{item}", Permission::InventoryUpdate, "items.update"),
+    (
+        "DELETE",
+        "/api/items/{item}",
+        Permission::InventoryUpdate,
+        "items.destroy",
+    ),
+    ("POST", "/api/receipts", Permission::InventoryUpdate, "receipts.store"),
+    ("POST", "/api/suppliers", Permission::InventoryUpdate, "suppliers.store"),
+    (
+        "POST",
+        "/api/items/{item}/adjustments",
+        Permission::InventoryAdjust,
+        "items.adjustments",
+    ),
 ];
 
 #[laravel::test]
 async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()> {
+    let unit = Unit::query().order_by(Unit::position).first_or_fail().await?;
     for role in Role::ALL {
         for (method, uri, permission, operation) in ENDPOINTS {
             let asset = Asset::factory().from_template().await?.create().await?;
@@ -150,7 +178,14 @@ async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()
                 None,
             )
             .await?;
+            let item = create!(Item {
+                name: "Лежај 608ZZ",
+                unit_id: unit.id,
+                part_number: "608ZZ",
+            })
+            .await?;
             let uri = uri
+                .replace("{item}", &item.id.to_string())
                 .replace("{client}", &asset.client_id.to_string())
                 .replace("{asset}", &asset.id.to_string())
                 .replace("{order}", &order.id.to_string());
@@ -179,15 +214,18 @@ async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()
 }
 
 #[laravel::test]
-async fn lets_anyone_signed_in_read_the_locations(app: Application) -> laravel::Result<()> {
+async fn lets_anyone_signed_in_read_the_locations_and_units(app: Application) -> laravel::Result<()> {
     for role in Role::ALL {
         let user = create!(User::factory() {}).await?;
         assign_role(&user, role).await?;
 
-        let response = app.get("/api/locations").acting_as(&user).await;
+        let locations = app.get("/api/locations").acting_as(&user).await;
+        let units = app.get("/api/units").acting_as(&user).await;
 
-        response.assert_ok();
-        assert_described(&response, "locations.index");
+        locations.assert_ok();
+        assert_described(&locations, "locations.index");
+        units.assert_ok();
+        assert_described(&units, "units.index");
     }
 
     Ok(())

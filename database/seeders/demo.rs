@@ -5,13 +5,11 @@ use laravel::time::ToSpan;
 use crate::actions::work::{Accessory, Intake, change_work_order_status, create_work_order};
 use crate::models::User;
 use crate::models::crm::{Asset, Client};
+use crate::models::inventory::Item;
 use crate::models::work::{WorkOrder, WorkOrderStatus, WorkOrderStatusChange};
 
 /// Sample data for local development, never part of an installation's seed: `make demo`. Each part only runs while its
 /// table is empty, so running it again adds nothing.
-///
-/// The PHP version's demo also receives parts. That goes through the stock actions, so it comes with Phase 7
-/// (ideas/012).
 #[seeder(without_events)]
 pub async fn demo() -> laravel::Result<()> {
     if !Client::query().exists().await? {
@@ -40,6 +38,11 @@ pub async fn demo() -> laravel::Result<()> {
 
     if !WorkOrder::query().exists().await? {
         work_orders().await?;
+    }
+
+    // archived items count, so the codes 1001 to 1020 are given once
+    if !Item::query().exists().await? {
+        super::inventory_demo::inventory().await?;
     }
 
     Ok(())

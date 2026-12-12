@@ -1,3 +1,4 @@
+use laravel::db::{self, Condition};
 use laravel::model::{BelongsTo, model};
 use laravel::numeric::Decimal;
 use laravel::time::Timestamp;
@@ -38,4 +39,23 @@ pub struct WorkOrderLine {
     pub order: BelongsTo<WorkOrder>,
     #[belongs_to]
     pub item: BelongsTo<Option<Item>>,
+}
+
+impl WorkOrderLine {
+    /// Part lines on open work orders that aren't out of stock yet: what they reserve (PHP log 019).
+    pub fn reserving() -> Condition {
+        WorkOrderLine::kind.eq(LineKind::Part)
+            & db::raw!("work.order_lines.quantity > work.order_lines.consumed_quantity")
+            & Self::on_open_order()
+    }
+
+    /// Lines whose work order isn't picked up or cancelled.
+    pub fn on_open_order() -> Condition {
+        db::raw!(
+            "exists (select 1 from work.orders join work.statuses on work.statuses.id = work.orders.status_id \
+             where work.orders.id = work.order_lines.order_id \
+             and work.statuses.stage not in ('picked_up', 'cancelled'))"
+        )
+        .into()
+    }
 }

@@ -6,6 +6,7 @@ use utoipa::openapi::{Ref, RefOr};
 
 pub mod core;
 pub mod crm;
+pub mod inventory;
 mod paginated;
 mod user;
 pub mod work;

@@ -41,12 +41,9 @@ async fn sync_line(
     };
     let mut consumed = line.consumed_quantity.clone();
     let movement = |location_id: u64, quantity: Decimal| Movement {
-        item_id,
-        location_id,
-        r#type: MovementType::Consumption,
-        quantity,
         order_id: Some(order.id),
         user_id,
+        ..Movement::new(item_id, location_id, MovementType::Consumption, quantity)
     };
 
     // parts taken at another location, before the work order moved, go back there
