@@ -16,12 +16,17 @@ A management system for small service businesses: work orders, clients and their
   - `http/handlers/`, `http/resources/`, `http/middleware/`;
   - `models/`, `enums/`, `policies/`, `actions/`, `support/`, `console/`.
 - `src/http/handlers/spa.rs` serves Angular's `index.html` with the page config for every page URL.
+- `src/http/openapi.rs` is the API description, with the PHP version's operation ids and schema names (`ideas/014`).
 - `database/migrations/` holds Rust migrations with the PHP migrations' names. `database/seeders/` holds the seeders, `database/templates/` the industry template, and `database/php-schema.sql` the PHP version's schema, which the Rust one is checked against.
 - `bin/` holds the scripts behind `make schema-diff` and `make import-php-data`.
 - `lang/` holds the server's texts as JSON, compiled in: `sr-Cyrl/` and `en/`, converted from the PHP version's `lang/`, and `sr-Latn/validation.json`. The rest of Latin is derived from Cyrillic when the files load (`ideas/013`).
 - `frontend/` is the Angular 22 app (PrimeNG, Tailwind, Transloco), copied from the PHP version. It talks to the backend only through `/api` (`ideas/005-api-contract-and-frontend.md`).
 - `docker/`, `compose.yaml` and `Makefile` are the local environment (`ideas/004-local-environment.md`).
-- `tests/` holds the Rust feature tests. The Vitest specs sit next to the Angular code, and the Playwright specs are in `frontend/e2e/`.
+- `tests/` holds the Rust feature tests:
+  - `tests/permissions.rs` is the role-by-endpoint table;
+  - `tests/common/` has the check of a response against its description.
+
+  The Vitest specs sit next to the Angular code, and the Playwright specs are in `frontend/e2e/`.
 
 ## Commands
 
@@ -30,6 +35,7 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
 - Start or stop the stack: `make up`, `make down`. The `app` container rebuilds and restarts on every save in `src/`, `database/` or `lang/`; follow it with `make logs`.
 - The app's console commands: `make app c="migrate"`, `make app c="route:list"`, `make fresh` (`migrate:fresh --seed`), `make demo` (sample clients and tools).
 - The database: `make schema-diff` (the migrations' schema against the PHP version's), `make import-php-data` (replaces this app's data with the PHP database's, then `import:check` reads it back).
+- The API types: `make api-diff` compares the Rust description with the PHP version's `api-schema.ts`, which stays until every operation is in Rust.
 - Cargo: `make cargo c="add …"`, `make format` (`cargo fmt` and Prettier), `make lint` (`cargo clippy --all-targets`).
 - Tests: `make test` (Rust and Vitest), `make test-rust c="name filter"`, `make test-js`, `make e2e` (Playwright against the running app).
 - Angular: `make ng c="…"`, `make npm c="…"`.
@@ -43,6 +49,13 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
 - **Texts users see** (validation messages, errors, documents) are in the user's language (`ideas/007-languages.md`), through `support::lang::t`.
   - Input structs add their rules in `ValidatesRequest::rules` with the helpers in `support::validation`, which attach Laravel's message in the request's language.
   - They name each field with `v::attribute`, and declare fields as `Option` with `v::required()`: the framework words a field that doesn't decode in English, before those rules run.
+- **Each area copies the clients' patterns** (`ideas/014`):
+  - lists answer `Paginated<T>`, and check their query with `v::check_query`, so a bad value is a 422 as in PHP;
+  - text sorts with `support::collation`;
+  - archived rows are bound with `Bound<Active<T>>`;
+  - policies check `User::has_permission`;
+  - each handler carries a `#[utoipa::path]` with the PHP operation id;
+  - the permission table gains the area's rows.
 - **Code style:**
   - Check sibling files and match their patterns.
   - Keep handlers lean and resource-oriented.

@@ -7,6 +7,7 @@ use laravel::validation::InvalidInput;
 use laravel::{Application, model};
 use serde_json::json;
 
+use crate::config::proxies::Proxies;
 use crate::http::middleware::{ensure_user_is_active, security_headers, set_language};
 use crate::models::User;
 use crate::routes;
@@ -24,7 +25,12 @@ pub fn configure() -> ApplicationBuilder {
         .with_routing(|routing, _| {
             routing.web(routes::web::routes).api(routes::api::routes).health("/up");
         })
-        .with_middleware(|middleware, _| {
+        .with_middleware(|middleware, config| {
+            let proxies = config.section::<Proxies>();
+            if !proxies.trusted.is_empty() {
+                middleware.trust_proxies(proxies.trusted.iter().map(|proxy| proxy.trim()));
+            }
+
             // first, so error responses get the headers too
             middleware.remove::<SecurityHeaders>().prepend(security_headers);
 

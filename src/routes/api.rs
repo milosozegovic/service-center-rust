@@ -4,6 +4,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
 
+mod crm;
+
 pub fn routes(route: &mut Router) {
     // a fresh XSRF-TOKEN cookie, which the API group's middleware sets on every response
     route.get("/csrf-cookie", async || NoContent);
@@ -17,6 +19,8 @@ pub fn routes(route: &mut Router) {
         route.get("/user", current_user::show);
         route.put("/user/password", user_passwords::update);
         route.put("/user/language", user_languages::update);
+
+        crm::routes(route);
     });
 
     route.fallback(async || laravel::abort(404));

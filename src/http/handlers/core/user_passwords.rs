@@ -3,6 +3,7 @@ use laravel::hash::Password;
 use laravel::prelude::*;
 use laravel::validation::{Rules, ValidatesRequest};
 
+use crate::http::openapi::AuthenticationException;
 use crate::models::User;
 use crate::support::lang::t;
 use crate::support::validation as v;
@@ -32,6 +33,13 @@ impl ValidatesRequest for UpdatePassword {
     }
 }
 
+#[utoipa::path(
+    put,
+    path = "/user/password",
+    operation_id = "user-password.update",
+    summary = "Update the user's password",
+    responses((status = 200, body = Object), (status = 401, response = AuthenticationException)),
+)]
 /// Your own session continues; your other sessions and remember-me cookies end (PHP log 017). The answer is Fortify's
 /// empty JSON string.
 pub async fn update(auth: Auth<User>, Valid(input): Valid<UpdatePassword>) -> laravel::Result<Json<&'static str>> {

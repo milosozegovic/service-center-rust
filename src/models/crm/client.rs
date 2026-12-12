@@ -2,6 +2,7 @@ use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, create, factory, 
 use laravel::time::Timestamp;
 
 use crate::enums::crm::ClientType;
+use crate::models::SoftDeletes;
 use crate::support::{fake, search_text};
 
 #[model(table = "crm.clients", hooks)]
@@ -23,6 +24,12 @@ pub struct Client {
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     pub deleted_at: Option<Timestamp>,
+}
+
+impl SoftDeletes for Client {
+    fn deleted_at(&self) -> Option<&Timestamp> {
+        self.deleted_at.as_ref()
+    }
 }
 
 /// A person has no tax numbers, and the search text follows the columns it's made of.

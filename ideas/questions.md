@@ -37,7 +37,7 @@ The working list for our discussions. Each item gives the question, why it matte
 ## Suggestions (no decision needed now)
 
 - **Run both backends side by side while porting:** the same Angular app and Playwright suite against `service-center.localhost` and `service-center-rust.localhost` ([004](004-local-environment.md)).
-- **Validate responses against the OpenAPI document in tests,** so the annotations can't drift from the real JSON ([005](005-api-contract-and-frontend.md#generated-types)).
+- **Validate responses against the OpenAPI document in tests,** so the annotations can't drift from the real JSON ([005](005-api-contract-and-frontend.md#generated-types)). Adopted in Phase 3 ([014](014-phase-3-clients-and-api-conventions.md), choice 4).
 - **Upgrade the framework early and often** while it's in beta. Small upgrades are easier than one large one at 1.0.
 
 ## Resolved

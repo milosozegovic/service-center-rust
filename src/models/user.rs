@@ -1,9 +1,11 @@
+use std::sync::Arc;
+
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, MorphToMany, create, factory, model};
+use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, MorphToMany, Relation, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::enums::core::Language;
+use crate::enums::core::{Language, Permission};
 use crate::models::core::{ModelRole, Role};
 
 /// Staff without an email address have a username instead, so either one is enough (PHP log 006). `morph` is what
@@ -42,6 +44,24 @@ impl User {
             .filter(|language| Language::enabled().contains(language))
             .unwrap_or_else(Language::installation)
     }
+
+    /// Through the user's role, looked up once per request (ideas/006).
+    pub async fn has_permission(&self, permission: Permission) -> laravel::Result<bool> {
+        Ok(permissions(self.id).await?.contains(&permission))
+    }
+}
+
+#[laravel::once]
+async fn permissions(user_id: u64) -> laravel::Result<Arc<Vec<Permission>>> {
+    let mut user = User::find_or_fail(user_id).await?;
+    user.load(User::roles.with(Role::permissions)).await?;
+
+    let permissions = user
+        .roles
+        .iter()
+        .flat_map(|role| role.permissions.iter().map(|permission| permission.name));
+
+    Ok(Arc::new(permissions.collect()))
 }
 
 /// Stored lowercase, because Postgres compares strings case-sensitively and sign-in lowercases what's typed.

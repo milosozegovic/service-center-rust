@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)); Phase 3 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)); Phase 4 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -156,6 +156,7 @@ The plan: [013](013-phase-2-sign-in-and-languages.md). **Done on 2026-12-12** ([
 ## Phase 3: clients, permissions and the API conventions
 
 The first area, which sets the patterns every later one copies, as it did in the PHP version (PHP log 014).
+The plan: [014](014-phase-3-clients-and-api-conventions.md). **Done on 2026-12-12** ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)). The types are compared with `make api-diff` until parity, when `make api-types` regenerates them.
 
 - **PHP sources:**
   - `ClientController`, `ClientRequest`, `ClientResource`, `ClientPolicy`;

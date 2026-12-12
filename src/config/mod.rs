@@ -1,5 +1,6 @@
 mod cors;
 mod database;
 pub mod default_user;
+pub mod proxies;
 pub mod services;
 pub mod spa;

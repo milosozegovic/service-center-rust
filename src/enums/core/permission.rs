@@ -1,8 +1,9 @@
 use laravel::Enum;
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 /// Named `<area>.<action>`. Which role has which is in `Role::permissions()`.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum, ToSchema)]
 pub enum Permission {
     #[serde(rename = "clients.view")]
     ClientsView,

@@ -129,3 +129,11 @@ Copied with `git archive dd0b4df frontend` from the PHP repository: 191 files, w
 - The e2e helper's comment says the XSRF header is for `PreventRequestForgery`, not Sanctum.
 
 No code in the Angular app changed. The SPA reads the new answers as it read PHP's.
+
+**Phase 3** ([014](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)):
+
+- `api-schema.ts` stays the PHP version's until every operation is in Rust.
+- `make api-diff` compares the Rust description with it, block by block and without doc comments. Phase 3 ends with its 28 blocks matching.
+- Where Scramble was wrong and the types depend on it (`clients.store`'s 200, for example), the Rust description says the same; it's corrected together with `api.ts` after parity.
+- Responses are checked against the description in the tests, as suggested above.
+- `frontend/scripts/api-diff.mjs` is new. Nothing in the Angular app changed.

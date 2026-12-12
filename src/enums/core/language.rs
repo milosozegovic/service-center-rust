@@ -1,10 +1,11 @@
 use laravel::Enum;
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 use crate::config::spa::Spa;
 
 /// The UI languages, as the SPA and HTML name them (PHP log 006).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum, ToSchema)]
 pub enum Language {
     #[serde(rename = "sr-Cyrl")]
     SerbianCyrillic,

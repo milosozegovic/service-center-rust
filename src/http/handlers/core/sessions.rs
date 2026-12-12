@@ -5,17 +5,23 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{Rules, ValidatesRequest, invalid};
 use serde_json::{Value, json};
+use utoipa::ToSchema;
 
+use crate::http::openapi::{AuthenticationException, ValidationException};
 use crate::models::User;
 use crate::support::lang::t;
 use crate::support::validation as v;
 
 #[laravel::input]
+#[derive(ToSchema)]
+#[schema(as = LoginRequest, title = "LoginRequest")]
 pub struct Login {
-    /// A username or an email address, in any case.
+    #[schema(value_type = String, required = true)]
     login: Option<String>,
+    #[schema(value_type = String, required = true)]
     password: Option<Password>,
     #[serde(default)]
+    #[schema(value_type = String, required = false)]
     remember: bool,
 }
 
@@ -33,6 +39,14 @@ impl ValidatesRequest for Login {
     }
 }
 
+#[utoipa::path(
+    post,
+    path = "/login",
+    operation_id = "login.store",
+    summary = "Attempt to authenticate a new session",
+    request_body = Login,
+    responses((status = 200, body = Value), (status = 422, response = ValidationException)),
+)]
 /// Signing in as Fortify did it for the PHP version (ideas/006). Every attempt counts against the limit, as with
 /// Fortify's `throttle:login`, and a deactivated user gets the same answer as a wrong password.
 pub async fn store(auth: Auth<User>, request: Request) -> laravel::Result<Json<Value>> {
@@ -58,6 +72,13 @@ pub async fn store(auth: Auth<User>, request: Request) -> laravel::Result<Json<V
     Ok(Json(json!({ "two_factor": false })))
 }
 
+#[utoipa::path(
+    post,
+    path = "/logout",
+    operation_id = "logout",
+    summary = "Destroy an authenticated session",
+    responses((status = 200, body = Object), (status = 401, response = AuthenticationException)),
+)]
 pub async fn destroy(auth: Auth<User>) -> laravel::Result<NoContent> {
     auth.logout().await?;
 

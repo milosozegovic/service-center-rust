@@ -1,18 +1,22 @@
 use laravel::model::Relation;
 use serde::Serialize;
+use utoipa::ToSchema;
 
 use crate::enums::core::{Language, Permission, Role};
 use crate::models::User;
 use crate::models::core::{Permission as PermissionModel, Role as RoleModel};
 
 /// The signed-in user, with what the SPA needs to decide what to offer (ideas/006).
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
+#[schema(title = "UserResource")]
 pub struct UserResource {
     pub id: u64,
     pub name: String,
+    #[schema(required = true)]
     pub username: Option<String>,
+    #[schema(required = true)]
     pub email: Option<String>,
-    /// The language the UI is in for this user.
+    /// The language the UI is in for this user (ideas/006).
     pub language: Language,
     pub roles: Vec<Role>,
     /// Through the roles, by id, as spatie's `getAllPermissions` listed them.

@@ -75,7 +75,7 @@ macro_rules! files {
 static CATALOGS: LazyLock<HashMap<Language, Catalog>> = LazyLock::new(|| {
     let cyrillic = Catalog {
         files: files![
-            "sr-Cyrl": "auth", "core", "crm", "documents", "errors", "inventory", "validation", "work"
+            "sr-Cyrl": "auth", "core", "crm", "documents", "errors", "inventory", "pagination", "validation", "work"
         ],
         sentences: parse(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/lang/sr-Cyrl.json"))),
     };
@@ -94,7 +94,9 @@ static CATALOGS: LazyLock<HashMap<Language, Catalog>> = LazyLock::new(|| {
     latin.files.extend(files!["sr-Latn": "validation"]);
 
     let english = Catalog {
-        files: files!["en": "auth", "core", "crm", "documents", "errors", "inventory", "validation", "work"],
+        files: files![
+            "en": "auth", "core", "crm", "documents", "errors", "inventory", "pagination", "validation", "work"
+        ],
         sentences: HashMap::new(),
     };
 

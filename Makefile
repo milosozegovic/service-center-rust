@@ -6,7 +6,7 @@ DC := docker compose
 CERT := docker/certs/service-center-rust.localhost.pem
 CERT_KEY := docker/certs/service-center-rust.localhost-key.pem
 
-.PHONY: up down certs sh app cargo npm ng fresh demo schema-diff import-php-data test test-db test-rust test-js e2e format lint logs
+.PHONY: up down certs sh app cargo npm ng api-diff fresh demo schema-diff import-php-data test test-db test-rust test-js e2e format lint logs
 
 up: .env $(CERT)
 	$(DC) up -d --build
@@ -38,6 +38,11 @@ npm:
 
 ng:
 	$(DC) exec frontend npx ng $(c)
+
+# the Rust app's API types against the PHP version's api-schema.ts, which stays until parity (ideas/014)
+api-diff:
+	$(DC) exec -T app cargo run --quiet -- api:export frontend/openapi.json
+	$(DC) exec -T frontend node scripts/api-diff.mjs openapi.json
 
 fresh:
 	$(DC) exec app cargo run --quiet -- migrate:fresh --seed

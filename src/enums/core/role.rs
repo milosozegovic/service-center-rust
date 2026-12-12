@@ -1,10 +1,11 @@
 use laravel::Enum;
 use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 use super::Permission;
 
 /// The fixed roles. What each allows comes from the permissions it's given.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, Enum, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Role {
     Owner,

@@ -5,6 +5,7 @@ mod console;
 pub mod enums;
 pub mod http;
 pub mod models;
+pub mod policies;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;

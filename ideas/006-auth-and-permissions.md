@@ -112,6 +112,8 @@ Phase 2 built the sessions, sign-in and middleware parts, as [013](013-phase-2-s
 
   `maintenance` waits for Phase 10, with the update commands.
 - **`UserResource` lists permissions by id,** as spatie did.
-- **Still to come:**
-  - loading permissions with the user, `user.can(…)`, the policies and the permission table (Phase 3);
-  - the assignee query (Phase 5).
+- **Phase 3** ([014](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)):
+  - `User::has_permission` reads the role's permissions once per request, in a separate memoized lookup rather than the user's query;
+  - policies are async and check through it;
+  - `tests/permissions.rs` is the permission table, with the client rows so far.
+- **Still to come:** the assignee query (Phase 5).

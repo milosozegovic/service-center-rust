@@ -1,3 +1,4 @@
+pub mod collation;
 pub mod decimal;
 pub mod fake;
 pub mod lang;

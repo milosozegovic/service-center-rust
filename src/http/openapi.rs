@@ -1,0 +1,79 @@
+use std::collections::HashMap;
+
+use utoipa::openapi::OpenApi as Document;
+use utoipa::{Modify, OpenApi, ToResponse};
+
+use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
+use crate::http::handlers::crm::clients;
+
+/// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
+#[derive(OpenApi)]
+#[openapi(
+    servers((url = "/api")),
+    paths(
+        current_user::show,
+        sessions::store,
+        sessions::destroy,
+        user_passwords::update,
+        user_languages::update,
+        clients::index,
+        clients::store,
+        clients::show,
+        clients::update,
+        clients::destroy,
+    ),
+    components(responses(
+        ValidationException,
+        AuthenticationException,
+        AuthorizationException,
+        ModelNotFoundException,
+    )),
+    modifiers(&AsScrambleHadIt)
+)]
+pub struct ApiDoc;
+
+struct AsScrambleHadIt;
+
+impl Modify for AsScrambleHadIt {
+    /// `GET /user` was a closure route without a name, so the SPA's types have it under its path, without an id.
+    fn modify(&self, document: &mut Document) {
+        if let Some(operation) = document.paths.paths.get_mut("/user").and_then(|path| path.get.as_mut()) {
+            operation.operation_id = None;
+        }
+    }
+}
+
+/// The error responses, as Scramble named them.
+#[derive(ToResponse)]
+#[response(description = "Validation error")]
+#[allow(dead_code)]
+pub struct ValidationException {
+    /// Errors overview.
+    message: String,
+    /// A detailed description of each field that failed validation.
+    errors: HashMap<String, Vec<String>>,
+}
+
+#[derive(ToResponse)]
+#[response(description = "Unauthenticated")]
+#[allow(dead_code)]
+pub struct AuthenticationException {
+    /// Error overview.
+    message: String,
+}
+
+#[derive(ToResponse)]
+#[response(description = "Authorization error")]
+#[allow(dead_code)]
+pub struct AuthorizationException {
+    /// Error overview.
+    message: String,
+}
+
+#[derive(ToResponse)]
+#[response(description = "Not found")]
+#[allow(dead_code)]
+pub struct ModelNotFoundException {
+    /// Error overview.
+    message: String,
+}
