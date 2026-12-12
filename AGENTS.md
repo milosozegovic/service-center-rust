@@ -53,8 +53,10 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
   - lists answer `Paginated<T>`, and check their query with `v::check_query`, so a bad value is a 422 as in PHP;
   - text sorts with `support::collation`;
   - archived rows are bound with `Bound<Active<T>>`;
-  - policies check `User::has_permission`;
+  - policies check `User::has_permission`, and settings go through `SettingsPolicy::manage`;
   - each handler carries a `#[utoipa::path]` with the PHP operation id;
+  - each resource gets `described!`, so `{"data": …}` and lists refer to it as Scramble did (`ideas/015`);
+  - settings lists use `actions::core::reorder` and `models::archivable`;
   - the permission table gains the area's rows.
 - **Code style:**
   - Check sibling files and match their patterns.

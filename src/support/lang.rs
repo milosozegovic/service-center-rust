@@ -118,11 +118,17 @@ fn find(language: Language, key: &str) -> Option<&'static str> {
 fn find_in_files(language: Language, key: &str) -> Option<&'static str> {
     let (file, path) = key.split_once('.')?;
 
-    path.split('.')
-        .try_fold(CATALOGS[&language].files.get(file)?, |value, segment| {
-            value.get(segment)
-        })?
-        .as_str()
+    find_in(CATALOGS[&language].files.get(file)?, path)
+}
+
+/// A key may hold a dot itself, such as `options.*`, so the rest of the path is tried whole first.
+fn find_in<'a>(value: &'a Value, path: &str) -> Option<&'a str> {
+    if let Some(text) = value.get(path).and_then(Value::as_str) {
+        return Some(text);
+    }
+
+    let (segment, rest) = path.split_once('.')?;
+    find_in(value.get(segment)?, rest)
 }
 
 fn to_latin(value: Value) -> Value {
@@ -203,6 +209,11 @@ mod tests {
             "Тренутна лозинка"
         );
         assert_eq!(t_in(Language::English, "core.nothing.here"), "core.nothing.here");
+    }
+
+    #[test]
+    fn a_key_may_hold_a_dot() {
+        assert_eq!(t_in(Language::SerbianCyrillic, "crm.custom_field.options.*"), "опција");
     }
 
     #[test]

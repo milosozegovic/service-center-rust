@@ -4,7 +4,7 @@ use utoipa::openapi::OpenApi as Document;
 use utoipa::{Modify, OpenApi, ToResponse};
 
 use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
-use crate::http::handlers::crm::clients;
+use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
 
 /// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
 #[derive(OpenApi)]
@@ -21,6 +21,19 @@ use crate::http::handlers::crm::clients;
         clients::show,
         clients::update,
         clients::destroy,
+        assets::index,
+        assets::store,
+        assets::show,
+        assets::update,
+        assets::destroy,
+        asset_types::index,
+        asset_types::store,
+        asset_types::update,
+        asset_types::order,
+        asset_fields::index,
+        asset_fields::store,
+        asset_fields::update,
+        asset_fields::order,
     ),
     components(responses(
         ValidationException,

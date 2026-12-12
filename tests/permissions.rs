@@ -2,7 +2,7 @@ mod common;
 
 use app::enums::core::{Permission, Role};
 use app::models::User;
-use app::models::crm::Client;
+use app::models::crm::Asset;
 use app::testing::assign_role;
 use common::assert_described;
 use laravel::model::create;
@@ -33,11 +33,13 @@ const ENDPOINTS: [(&str, &str, Permission, &str); 5] = [
 async fn enforces_each_roles_permissions(app: Application) -> laravel::Result<()> {
     for role in Role::ALL {
         for (method, uri, permission, operation) in ENDPOINTS {
-            let client = Client::factory().create().await?;
+            let asset = Asset::factory().from_template().await?.create().await?;
             let user = create!(User::factory() {}).await?;
             assign_role(&user, role).await?;
 
-            let uri = uri.replace("{client}", &client.id.to_string());
+            let uri = uri
+                .replace("{client}", &asset.client_id.to_string())
+                .replace("{asset}", &asset.id.to_string());
             let request = match method {
                 "GET" => app.get(&uri),
                 "POST" => app.post(&uri),

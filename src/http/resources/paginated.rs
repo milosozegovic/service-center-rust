@@ -6,7 +6,7 @@ use utoipa::openapi::RefOr;
 use utoipa::openapi::schema::{ObjectBuilder, Schema};
 use utoipa::{PartialSchema, ToSchema};
 
-use super::references;
+use super::Described;
 use crate::support::lang::t;
 
 /// Laravel's paginated resource collection (ideas/005), from the framework's paginator, which has the same values in
@@ -62,10 +62,10 @@ pub struct PageLink {
 }
 
 /// The records by reference, and the links and details in place, as Scramble described them.
-impl<T: ToSchema> ComposeSchema for Paginated<T> {
+impl<T: Described> ComposeSchema for Paginated<T> {
     fn compose(_generics: Vec<RefOr<Schema>>) -> RefOr<Schema> {
         ObjectBuilder::new()
-            .property("data", references::<T>())
+            .property("data", Vec::<T>::reference())
             .property("links", PageLinks::schema())
             .property("meta", PageMeta::schema())
             .required("data")
@@ -75,9 +75,8 @@ impl<T: ToSchema> ComposeSchema for Paginated<T> {
     }
 }
 
-impl<T: ToSchema> ToSchema for Paginated<T> {
+impl<T: Described> ToSchema for Paginated<T> {
     fn schemas(schemas: &mut Vec<(String, RefOr<Schema>)>) {
-        schemas.push((T::name().into_owned(), T::schema()));
         T::schemas(schemas);
     }
 }

@@ -5,4 +5,5 @@ pub mod lang;
 pub mod schema;
 pub mod search_text;
 pub mod serbian_latin;
+pub mod slug;
 pub mod validation;

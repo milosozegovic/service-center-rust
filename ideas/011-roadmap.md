@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)); Phase 4 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)); Phase 5 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -175,6 +175,8 @@ The plan: [014](014-phase-3-clients-and-api-conventions.md). **Done on 2026-12-1
 
 ## Phase 4: tools (assets), tool types and custom fields
 
+The plan: [015](015-phase-4-tools-and-custom-fields.md). **Done on 2026-12-12** ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), with the tool type and field settings, which brought `Reorder` and `Archivable` forward from Phase 6.
+
 - **PHP sources:**
   - `AssetController`, `AssetTypeController`, `AssetFieldController` and their requests and resources;
   - `AssetPolicy`;
@@ -200,8 +202,7 @@ The plan: [014](014-phase-3-clients-and-api-conventions.md). **Done on 2026-12-1
 
 - **PHP sources:**
   - `BusinessProfileController`, `LocationController`, `UserController`, `WorkOrderNumberingController`;
-  - the settings parts of the status, type and field controllers;
-  - `Actions/Core/Reorder`, `Models/Concerns/Archivable`;
+  - the settings parts of the status controller; those of the tool type and field controllers, with `Reorder` and `Archivable`, came in Phase 4 ([015](015-phase-4-tools-and-custom-fields.md));
   - the `manage-settings` and `manage-users` gates;
   - PHP log 017.
 - **Done when:**
@@ -287,5 +288,8 @@ The PHP log's deferred list becomes this project's backlog, roughly in the order
 7. **The second business type:** the car service template, and custom fields on work orders.
 8. **Operations:** off-server backups, monitoring, a Content-Security-Policy, error tracking, telling open tabs a new version is out.
 9. **Smaller items** from the PHP log: restoring archived clients, a duplicate warning, PrimeNG's own texts translated, a trigram index once there are many clients.
+10. **From the port:**
+    - custom-field labels in validation messages in the user's script, where PHP used them as stored ([015](015-phase-4-tools-and-custom-fields.md));
+    - correcting Scramble's mistakes in the API description, with `api.ts` ([014](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)).
 
 Each gets its own numbered record, written and agreed before it's built, as before.

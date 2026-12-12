@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 
 use super::{AssetOwnerChange, AssetType, Client};
 use crate::enums::core::CustomFieldEntity;
+use crate::models::SoftDeletes;
 use crate::models::core::CustomField;
 use crate::support::{fake, search_text};
 
@@ -75,6 +76,12 @@ impl DerefMut for CustomFields {
     }
 }
 
+impl SoftDeletes for Asset {
+    fn deleted_at(&self) -> Option<&Timestamp> {
+        self.deleted_at.as_ref()
+    }
+}
+
 impl Hooks for Asset {
     async fn creating(asset: &mut Draft<Self>) -> laravel::Result<()> {
         let text = |column| asset.get(column).cloned().flatten();
@@ -110,28 +117,35 @@ async fn search_text_of(
         }
         None => None,
     };
-    let searchable = CustomField::query()
-        .filter(CustomField::entity.eq(CustomFieldEntity::Asset))
-        .filter(CustomField::archived_at.is_null() & CustomField::searchable.eq(true))
-        .order_by(CustomField::position)
-        .order_by(CustomField::id)
-        .pluck(CustomField::key)
-        .await?;
-    let values: Vec<String> = searchable
-        .iter()
-        .map(|key| php_string(custom_fields.get(key)))
-        .collect();
+    let searchable = CustomField::searchable_keys().await?;
 
-    Ok(search_text::normalize(
-        [
-            type_name.as_deref(),
-            brand.as_deref(),
-            model.as_deref(),
-            identifier.as_deref(),
-        ]
-        .into_iter()
-        .chain(values.iter().map(|value| Some(value.as_str()))),
+    Ok(Asset::compose_search_text(
+        type_name.as_deref(),
+        [brand.as_deref(), model.as_deref(), identifier.as_deref()],
+        custom_fields,
+        &searchable,
     ))
+}
+
+impl Asset {
+    /// The type, brand, model, identifier and searchable custom fields, normalized for search.
+    pub fn compose_search_text(
+        type_name: Option<&str>,
+        [brand, model, identifier]: [Option<&str>; 3],
+        custom_fields: &Map<String, Value>,
+        searchable: &[String],
+    ) -> String {
+        let values: Vec<String> = searchable
+            .iter()
+            .map(|key| php_string(custom_fields.get(key)))
+            .collect();
+
+        search_text::normalize(
+            [type_name, brand, model, identifier]
+                .into_iter()
+                .chain(values.iter().map(|value| Some(value.as_str()))),
+        )
+    }
 }
 
 /// A JSON value as PHP's `(string)` cast writes it.

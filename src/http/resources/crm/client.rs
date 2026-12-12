@@ -32,6 +32,8 @@ pub struct ClientResource {
     pub updated_at: Timestamp,
 }
 
+crate::http::resources::described!(ClientResource);
+
 impl From<Client> for ClientResource {
     fn from(client: Client) -> Self {
         Self {

@@ -2,9 +2,13 @@
 //! in `ValidatesRequest::rules` through these, and name each field with `attribute`, so the framework fills in
 //! `:attribute` as Laravel did.
 
-use laravel::validation::{Field, InvalidInput, Message, Rule, RuleError, Rules, ValidationError, ValidationRule};
+use laravel::time::civil::Date;
+use laravel::validation::{
+    Exists, Field, InputValue, InvalidInput, Message, Rule, RuleError, Rules, ValidationError, ValidationRule,
+};
 
 use crate::support::lang::{get, replace, t};
+use crate::support::search_text;
 
 pub fn required() -> Rule {
     Rule::required().message(t("validation.required"))
@@ -37,6 +41,58 @@ pub fn at_least(min: i64) -> Rule {
 
 pub fn at_most(max: i64) -> Rule {
     Rule::custom(Integer::AtMost(max)).message(t("validation.max.numeric"))
+}
+
+pub fn string() -> Rule {
+    Rule::string().message(t("validation.string"))
+}
+
+pub fn min_items(min: usize) -> Rule {
+    Rule::min_items(min).message(t("validation.min.array"))
+}
+
+pub fn max_items(max: usize) -> Rule {
+    Rule::max_items(max).message(t("validation.max.array"))
+}
+
+pub fn exists(rule: Exists) -> Exists {
+    rule.message(t("validation.exists"))
+}
+
+/// Laravel's `numeric`: a JSON number, or text that PHP's `is_numeric` accepts.
+pub fn numeric() -> Rule {
+    Rule::custom(Value::Numeric).message(t("validation.numeric"))
+}
+
+/// Laravel's `boolean`: `true`, `false`, `1`, `0`, `"1"` or `"0"`.
+pub fn boolean() -> Rule {
+    Rule::custom(Value::Boolean).message(t("validation.boolean"))
+}
+
+/// Laravel's `date_format:Y-m-d`.
+pub fn date() -> Rule {
+    Rule::custom(Value::Date).message(t("validation.date_format"))
+}
+
+/// A name nobody else in the list has, compared as search compares text, as the PHP version's `UniqueName` did:
+/// "Бушилица", "Bušilica" and "busilica" are the same name.
+pub fn unique_name<'a>(others: impl IntoIterator<Item = &'a str>) -> Rule {
+    let taken = others
+        .into_iter()
+        .map(|name| search_text::normalize([Some(name)]))
+        .collect();
+
+    Rule::custom(Value::UniqueName(taken)).message(t("validation.unique"))
+}
+
+/// Laravel's `distinct`, for each item of a list.
+pub fn distinct() -> Rule {
+    Rule::custom(Value::Distinct { ignoring_case: false }).message(t("validation.distinct"))
+}
+
+/// Laravel's `distinct:ignore_case`.
+pub fn distinct_ignoring_case() -> Rule {
+    Rule::custom(Value::Distinct { ignoring_case: true }).message(t("validation.distinct"))
 }
 
 pub fn confirmed() -> Rule {
@@ -160,4 +216,94 @@ pub fn summary(invalid: &InvalidInput) -> Option<String> {
     let words = words.split('|').next().unwrap_or_default();
 
     Some(format!("{first} {}", replace(words, &[("count", &more.to_string())])))
+}
+
+enum Value {
+    Numeric,
+    Boolean,
+    Date,
+    UniqueName(Vec<String>),
+    Distinct { ignoring_case: bool },
+}
+
+impl ValidationRule for Value {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        let Some(value) = field.value else {
+            return Ok(());
+        };
+
+        let valid = match self {
+            Self::Numeric => is_numeric(value),
+            Self::Boolean => {
+                matches!(value, InputValue::Bool(_))
+                    || value
+                        .as_number()
+                        .and_then(|number| number.as_i64())
+                        .is_some_and(|number| number == 0 || number == 1)
+                    || value.as_str().is_some_and(|text| text == "0" || text == "1")
+            }
+            Self::Date => value
+                .as_str()
+                .is_some_and(|text| text.parse::<Date>().is_ok_and(|date| date.to_string() == text)),
+            Self::UniqueName(taken) => value
+                .as_str()
+                .is_none_or(|name| !taken.contains(&search_text::normalize([Some(name)]))),
+            Self::Distinct { ignoring_case } => !repeats_another_item(field, *ignoring_case),
+        };
+
+        if valid {
+            return Ok(());
+        }
+
+        Err(field.reject(Message::new(":attribute").with("format", "Y-m-d")))
+    }
+}
+
+fn is_numeric(value: &InputValue) -> bool {
+    if value.as_number().is_some() {
+        return true;
+    }
+
+    let Some(text) = value.as_str() else {
+        return false;
+    };
+    let text = text.trim_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
+
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|char| char.is_ascii_digit() || matches!(char, '+' | '-' | '.' | 'e' | 'E'))
+        && text.parse::<f64>().is_ok_and(f64::is_finite)
+}
+
+/// Another item of the same list with the same value, or the same text in another case.
+fn repeats_another_item(field: &Field<'_>, ignoring_case: bool) -> bool {
+    let (Some((list, index)), Some(value)) = (field.name.rsplit_once('.'), field.value) else {
+        return false;
+    };
+    let Ok(index) = index.parse::<usize>() else {
+        return false;
+    };
+    let items = list
+        .split('.')
+        .try_fold(None::<&InputValue>, |parent, segment| match parent {
+            None => field.input.get(segment).map(Some),
+            Some(parent) => parent.get(segment).map(Some),
+        })
+        .flatten()
+        .and_then(InputValue::as_array)
+        .unwrap_or_default();
+    let same = |item: &InputValue| match (item.as_str(), value.as_str()) {
+        (Some(item), Some(text)) if ignoring_case => item.to_lowercase() == text.to_lowercase(),
+        (Some(item), Some(text)) => item == text,
+        _ => match (item.as_number(), value.as_number()) {
+            (Some(item), Some(number)) => item.as_str() == number.as_str(),
+            _ => false,
+        },
+    };
+
+    items
+        .iter()
+        .enumerate()
+        .any(|(other, item)| other != index && !item.is_null() && same(item))
 }
