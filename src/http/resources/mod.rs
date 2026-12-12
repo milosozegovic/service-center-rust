@@ -8,6 +8,7 @@ pub mod core;
 pub mod crm;
 mod paginated;
 mod user;
+pub mod work;
 
 pub use paginated::{PageLinks, PageMeta, Paginated};
 pub use user::UserResource;
@@ -66,6 +67,30 @@ described!(UserResource);
 /// A reference joined with an empty object, as Scramble described a resource with `whenLoaded` relations.
 pub fn with_relations(reference: Ref) -> RefOr<Schema> {
     AllOfBuilder::new().item(reference).item(ObjectBuilder::new()).into()
+}
+
+/// A record in a list that Scramble described as its reference joined with an empty object, where a single one is
+/// the plain reference, as for work orders.
+#[derive(Serialize)]
+#[serde(transparent)]
+pub struct WithRelations<T>(pub T);
+
+impl<T: ToSchema> Described for WithRelations<T> {
+    fn reference() -> RefOr<Schema> {
+        with_relations(Ref::from_schema_name(T::name()))
+    }
+
+    fn schemas(schemas: &mut Vec<(String, RefOr<Schema>)>) {
+        schemas.push((T::name().into_owned(), T::schema()));
+        T::schemas(schemas);
+    }
+}
+
+/// utoipa composes a generic body's arguments too.
+impl<T: ToSchema> ComposeSchema for WithRelations<T> {
+    fn compose(_generics: Vec<RefOr<Schema>>) -> RefOr<Schema> {
+        <Self as Described>::reference()
+    }
 }
 
 impl<T: Described> Described for Vec<T> {

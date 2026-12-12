@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use laravel::auth::{Authenticatable, RememberToken};
+use laravel::db::{self, Condition};
 use laravel::hash::PasswordHash;
 use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, MorphToMany, Relation, create, factory, model};
 use laravel::time::Timestamp;
@@ -43,6 +44,19 @@ impl User {
         self.language
             .filter(|language| Language::enabled().contains(language))
             .unwrap_or_else(Language::installation)
+    }
+
+    /// Who a work order can be assigned to: active owners, managers and technicians (PHP log 016).
+    pub fn assignable() -> Condition {
+        let roles = ["owner", "manager", "technician"];
+        let morph = "App\\Models\\User";
+
+        User::deactivated_at.is_null()
+            & db::raw!(
+                "exists (select 1 from core.model_has_roles join core.roles on core.roles.id = core.model_has_roles.role_id \
+                 where core.model_has_roles.model_type = {morph} and core.model_has_roles.model_id = users.id \
+                 and core.roles.name in ({...roles}))"
+            )
     }
 
     /// Through the user's role, looked up once per request (ideas/006).

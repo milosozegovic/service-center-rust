@@ -5,6 +5,7 @@ use utoipa::{Modify, OpenApi, ToResponse};
 
 use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
 use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
+use crate::http::handlers::work::{assignees, status_changes, summary, work_order_statuses, work_orders};
 
 /// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
 #[derive(OpenApi)]
@@ -34,6 +35,14 @@ use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
         asset_fields::store,
         asset_fields::update,
         asset_fields::order,
+        work_orders::index,
+        work_orders::store,
+        work_orders::show,
+        work_orders::update,
+        status_changes::store,
+        assignees::index,
+        summary::show,
+        work_order_statuses::index,
     ),
     components(responses(
         ValidationException,

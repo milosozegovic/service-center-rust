@@ -1,6 +1,7 @@
 use app::enums::crm::ClientType;
 use app::models::User;
 use app::models::crm::{Asset, AssetType, Client};
+use app::models::work::WorkOrder;
 use app::seeders;
 use laravel::model::{create, update};
 use laravel::testing::prelude::*;
@@ -89,7 +90,7 @@ async fn tools_from_the_catalog_get_the_templates_types_and_fields(_app: Applica
 }
 
 #[laravel::test]
-async fn the_demo_adds_clients_and_tools_once(app: Application) -> laravel::Result<()> {
+async fn the_demo_adds_clients_tools_and_work_orders_once(app: Application) -> laravel::Result<()> {
     seeders::demo().await?;
 
     app.assert_database_count("crm.clients", 62).await;
@@ -101,10 +102,18 @@ async fn the_demo_adds_clients_and_tools_once(app: Application) -> laravel::Resu
     let assets = Asset::query().count().await?;
     assert!((40..=120).contains(&assets), "{assets} tools");
 
+    app.assert_database_count("work.orders", 30).await;
+    let numbers: Vec<String> = WorkOrder::query()
+        .order_by(WorkOrder::created_at)
+        .pluck(WorkOrder::number)
+        .await?;
+    assert_eq!(numbers, (1..=30).map(|number| number.to_string()).collect::<Vec<_>>());
+
     seeders::demo().await?;
 
     app.assert_database_count("crm.clients", 62).await;
     assert_eq!(Asset::query().count().await?, assets);
+    app.assert_database_count("work.orders", 30).await;
 
     Ok(())
 }

@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)); Phase 5 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)); Phase 6 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -186,6 +186,8 @@ The plan: [015](015-phase-4-tools-and-custom-fields.md). **Done on 2026-12-12** 
 
 ## Phase 5: work orders, part 1
 
+The plan: [016](016-phase-5-work-orders.md). **Done on 2026-12-12** ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), with `Money` and the stock ledger from Phase 7 and `SyncOrderStock` from Phase 8 brought forward; the `intake` spec, which prints the slip on the way, counts in Phase 9.
+
 - **PHP sources:**
   - `WorkOrderController`, `ChangeWorkOrderStatusController`, `WorkOrderStatusController`, `WorkOrderAssigneeController`, `WorkOrderSummaryController`;
   - `Actions/Work/CreateWorkOrder`, `NextWorkOrderNumber`, `ChangeWorkOrderStatus`;
@@ -213,7 +215,7 @@ The plan: [015](015-phase-4-tools-and-custom-fields.md). **Done on 2026-12-12** 
 
 - **PHP sources:**
   - `Item*`, `Receipt*`, `Supplier*`, `Unit*` and `StockAdjustment*` controllers, requests and resources;
-  - `Actions/Inventory/*`, `Support/Money`, `Support/Decimal`;
+  - `Actions/Inventory/*` (the ledger's `RecordStockMovement` came in Phase 5), `Support/Decimal`; `Support/Money` came in Phase 5 ([016](016-phase-5-work-orders.md));
   - `Models/Inventory/*`, `Models/Concerns/AddedByName`;
   - `database/seeders/InventoryDemoSeeder.php`, which Phase 1 left out ([012](012-phase-1-the-database.md#as-built-2026-12-09));
   - PHP log 018.
@@ -225,7 +227,7 @@ The plan: [015](015-phase-4-tools-and-custom-fields.md). **Done on 2026-12-12** 
 
 - **PHP sources:**
   - `WorkOrderLineController`, `WorkOrderDiagnosticFeeController`, `DiagnosticFeeController`;
-  - `Actions/Work/SyncOrderStock`, `MarkArrivedParts`;
+  - `Actions/Work/MarkArrivedParts`; `SyncOrderStock` came in Phase 5 ([016](016-phase-5-work-orders.md));
   - PHP log 019.
 - **Done when:**
   - the lines, stock, ordered-parts and diagnostic-fee tests pass;
@@ -241,7 +243,7 @@ The plan: [015](015-phase-4-tools-and-custom-fields.md). **Done on 2026-12-12** 
 - **Done when:**
   - the slip tests pass: its content, the business's language whoever prints it, Latin labels;
   - the PDF checks out by eye against the PHP one;
-  - the `intake` spec's PDF step passes.
+  - the `intake` spec passes, with its PDF step ([016](016-phase-5-work-orders.md)).
 
 ## Phase 10: going live
 

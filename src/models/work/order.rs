@@ -1,4 +1,4 @@
-use laravel::model::{BelongsTo, HasMany, model};
+use laravel::model::{BelongsTo, Changes, Draft, HasMany, Hooks, model};
 use laravel::numeric::Decimal;
 use laravel::time::Timestamp;
 
@@ -6,9 +6,10 @@ use super::{WorkOrderAccessory, WorkOrderLine, WorkOrderStatus, WorkOrderStatusC
 use crate::models::User;
 use crate::models::core::Location;
 use crate::models::crm::{Asset, Client};
+use crate::support::search_text;
 
 /// A tool taken in for service (PHP log 009). The number, status and creator are set by the intake, not filled.
-#[model(table = "work.orders")]
+#[model(table = "work.orders", hooks)]
 pub struct WorkOrder {
     pub id: u64,
     pub number: String,
@@ -58,4 +59,23 @@ pub struct WorkOrder {
     pub status_changes: HasMany<WorkOrderStatusChange>,
     #[has_many(foreign_key = "order_id")]
     pub lines: HasMany<WorkOrderLine>,
+}
+
+/// The number and the fault, normalized for search; the client and the tool are searched in their own tables.
+impl Hooks for WorkOrder {
+    async fn creating(order: &mut Draft<Self>) -> laravel::Result<()> {
+        let text = search_text::normalize([
+            order.get(WorkOrder::number).map(String::as_str),
+            order.get(WorkOrder::fault_description).map(String::as_str),
+        ]);
+        order.set(WorkOrder::search_text, text);
+
+        Ok(())
+    }
+
+    async fn updating(&mut self, _changes: &Changes<Self>) -> laravel::Result<()> {
+        self.search_text = search_text::normalize([Some(self.number.as_str()), Some(self.fault_description.as_str())]);
+
+        Ok(())
+    }
 }

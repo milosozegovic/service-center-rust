@@ -49,13 +49,15 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
 - **Texts users see** (validation messages, errors, documents) are in the user's language (`ideas/007-languages.md`), through `support::lang::t`.
   - Input structs add their rules in `ValidatesRequest::rules` with the helpers in `support::validation`, which attach Laravel's message in the request's language.
   - They name each field with `v::attribute`, and declare fields as `Option` with `v::required()`: the framework words a field that doesn't decode in English, before those rules run.
+  - A rule added for a path inside a list or map (`accessories.0.serial_number`) needs `.nullable(path)` when the value may be `null`; only the struct's own `Option` fields are nullable by their type.
+  - A field a `PUT` may leave out, keeping its value as PHP's `fill` did, is a `Sometimes`.
 - **Each area copies the clients' patterns** (`ideas/014`):
   - lists answer `Paginated<T>`, and check their query with `v::check_query`, so a bad value is a 422 as in PHP;
   - text sorts with `support::collation`;
   - archived rows are bound with `Bound<Active<T>>`;
   - policies check `User::has_permission`, and settings go through `SettingsPolicy::manage`;
   - each handler carries a `#[utoipa::path]` with the PHP operation id;
-  - each resource gets `described!`, so `{"data": …}` and lists refer to it as Scramble did (`ideas/015`);
+  - each resource gets `described!`, so `{"data": …}` and lists refer to it as Scramble did (`ideas/015`), and `WithRelations` marks list items that Scramble typed as `X & Record<string, never>` (`ideas/016`);
   - settings lists use `actions::core::reorder` and `models::archivable`;
   - the permission table gains the area's rows.
 - **Code style:**
