@@ -4,6 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
 
+mod core;
 mod crm;
 mod work;
 
@@ -21,6 +22,7 @@ pub fn routes(route: &mut Router) {
         route.put("/user/password", user_passwords::update);
         route.put("/user/language", user_languages::update);
 
+        core::routes(route);
         crm::routes(route);
         work::routes(route);
     });

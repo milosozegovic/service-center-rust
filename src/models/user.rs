@@ -6,6 +6,7 @@ use laravel::hash::PasswordHash;
 use laravel::model::{Changes, Draft, Faker, Hooks, IntoCreate, MorphToMany, Relation, create, factory, model};
 use laravel::time::Timestamp;
 
+use crate::enums;
 use crate::enums::core::{Language, Permission};
 use crate::models::core::{ModelRole, Role};
 
@@ -48,15 +49,33 @@ impl User {
 
     /// Who a work order can be assigned to: active owners, managers and technicians (PHP log 016).
     pub fn assignable() -> Condition {
-        let roles = ["owner", "manager", "technician"];
+        User::deactivated_at.is_null()
+            & Self::with_role(&[
+                enums::core::Role::Owner,
+                enums::core::Role::Manager,
+                enums::core::Role::Technician,
+            ])
+    }
+
+    /// Users with one of the roles, as spatie's `role()` scope found them.
+    pub fn with_role(roles: &[enums::core::Role]) -> Condition {
+        let names: Vec<String> = roles
+            .iter()
+            .filter_map(|role| serde_json::to_value(role).ok()?.as_str().map(str::to_owned))
+            .collect();
         let morph = "App\\Models\\User";
 
-        User::deactivated_at.is_null()
-            & db::raw!(
-                "exists (select 1 from core.model_has_roles join core.roles on core.roles.id = core.model_has_roles.role_id \
-                 where core.model_has_roles.model_type = {morph} and core.model_has_roles.model_id = users.id \
-                 and core.roles.name in ({...roles}))"
-            )
+        db::raw!(
+            "exists (select 1 from core.model_has_roles join core.roles on core.roles.id = core.model_has_roles.role_id \
+             where core.model_has_roles.model_type = {morph} and core.model_has_roles.model_id = users.id \
+             and core.roles.name in ({...names}))"
+        )
+        .into()
+    }
+
+    /// The one role the UI gives a user, although the table allows several (PHP log 017). Needs the roles loaded.
+    pub fn primary_role(&self) -> Option<enums::core::Role> {
+        self.roles.first().map(|role| role.name)
     }
 
     /// Through the user's role, looked up once per request (ideas/006).

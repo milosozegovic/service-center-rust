@@ -140,7 +140,7 @@ Everything above, with the three recommended choices.
 - **Tests:**
   - `tests/work_orders.rs` (13) ports `WorkOrderTest`, `ClientTest`'s archived client, and the new tests;
   - `tests/numbering.rs` (5) ports `NumberingTest` without its two numbering-screen tests;
-  - the permission table has the 7 work-order rows;
+  - the permission table was meant to gain the 7 work-order rows. As in Phase 4, only its setup did, and Phase 6 added them ([017](017-phase-6-settings-and-users.md#as-built-2026-12-12));
   - the demo test checks the 30 work orders, numbered in the order they were received.
 
   The 422 bodies are compared with the PHP validator's output. 118 Rust tests and the 40 Vitest specs pass, and clippy and rustfmt are clean.

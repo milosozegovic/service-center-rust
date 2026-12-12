@@ -12,3 +12,13 @@ impl SettingsPolicy {
         user.has_permission(Permission::SettingsManage).await
     }
 }
+
+/// The PHP version's `manage-users` gate.
+pub struct UserPolicy;
+
+#[policy]
+impl UserPolicy {
+    pub async fn manage(user: &User) -> laravel::Result<bool> {
+        user.has_permission(Permission::UsersManage).await
+    }
+}

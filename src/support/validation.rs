@@ -4,7 +4,7 @@
 
 use laravel::time::civil::Date;
 use laravel::validation::{
-    Exists, Field, InputValue, InvalidInput, Message, Rule, RuleError, Rules, ValidationError, ValidationRule,
+    Exists, Field, InputValue, InvalidInput, Message, Rule, RuleError, Rules, Unique, ValidationError, ValidationRule,
 };
 
 use crate::support::lang::{get, replace, t};
@@ -59,6 +59,17 @@ pub fn exists(rule: Exists) -> Exists {
     rule.message(t("validation.exists"))
 }
 
+pub fn unique(rule: Unique) -> Unique {
+    rule.message(t("validation.unique"))
+}
+
+/// An enum's values as the API writes them, for `enum_value`.
+pub fn values_of<T: serde::Serialize>(all: impl IntoIterator<Item = T>) -> Vec<String> {
+    all.into_iter()
+        .filter_map(|value| serde_json::to_value(value).ok()?.as_str().map(str::to_owned))
+        .collect()
+}
+
 /// Laravel's `numeric`: a JSON number, or text that PHP's `is_numeric` accepts.
 pub fn numeric() -> Rule {
     Rule::custom(Value::Numeric).message(t("validation.numeric"))
@@ -93,6 +104,35 @@ pub fn distinct() -> Rule {
 /// Laravel's `distinct:ignore_case`.
 pub fn distinct_ignoring_case() -> Rule {
     Rule::custom(Value::Distinct { ignoring_case: true }).message(t("validation.distinct"))
+}
+
+/// Laravel's `decimal:0,places`.
+pub fn decimal_places(places: u32) -> Rule {
+    Rule::custom(Integer::Places(places)).message(t("validation.decimal"))
+}
+
+/// Laravel's `alpha_dash:ascii`: ASCII letters, digits, `-` and `_`.
+pub fn alpha_dash_ascii() -> Rule {
+    Rule::regex(r"\A[a-zA-Z0-9_-]+\z")
+        .expect("a valid pattern")
+        .message(t("validation.alpha_dash"))
+}
+
+/// Laravel's `required_without`, for a field that's required because the other one is missing.
+pub fn required_without(other: &str) -> Rule {
+    Rule::required().message(replace(&t("validation.required_without"), &[("values", other)]))
+}
+
+/// Laravel's `regex`.
+pub fn regex(pattern: &str) -> Rule {
+    Rule::regex(pattern)
+        .expect("a valid pattern")
+        .message(t("validation.regex"))
+}
+
+/// A check the PHP version made after its rules, as an error on the field it's about.
+pub fn refuse(message: String) -> Rule {
+    Rule::custom(Refuse).message(message)
 }
 
 pub fn confirmed() -> Rule {
@@ -156,29 +196,58 @@ enum Integer {
     Any,
     AtLeast(i64),
     AtMost(i64),
+    /// At most this many decimal places.
+    Places(u32),
 }
 
 impl ValidationRule for Integer {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
-        let Some(number) = field
-            .value
-            .and_then(|value| value.as_str())
-            .map(|text| text.trim().parse::<i64>())
-        else {
+        let Some(value) = field.value else {
             return Ok(());
         };
+        // Laravel's `decimal` refuses what isn't a number; the others leave that to `numeric` and `integer`
+        let text = match (self, number_text(value)) {
+            (_, Some(text)) => text,
+            (Self::Places(places), None) => {
+                return Err(field.reject(Message::new(":attribute").with("decimal", format!("0-{places}"))));
+            }
+            (_, None) => return Ok(()),
+        };
+        let text = text.trim();
 
-        match (self, number) {
-            (Self::Any, Err(_)) => Err(field.reject(":attribute")),
-            (Self::AtLeast(min), Ok(number)) if number < *min => {
+        match self {
+            Self::Any if text.parse::<i64>().is_err() => Err(field.reject(":attribute")),
+            Self::AtLeast(min) if text.parse::<f64>().is_ok_and(|number| number < *min as f64) => {
                 Err(field.reject(Message::new(":attribute").with("min", min.to_string())))
             }
-            (Self::AtMost(max), Ok(number)) if number > *max => {
+            Self::AtMost(max) if text.parse::<f64>().is_ok_and(|number| number > *max as f64) => {
                 Err(field.reject(Message::new(":attribute").with("max", max.to_string())))
+            }
+            Self::Places(places) if !has_places(text, *places) => {
+                Err(field.reject(Message::new(":attribute").with("decimal", format!("0-{places}"))))
             }
             _ => Ok(()),
         }
     }
+}
+
+/// Laravel's `decimal:0,places`: a number written with at most that many decimal places, `1e2` not included.
+fn has_places(text: &str, places: u32) -> bool {
+    let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
+    let (whole, fraction) = digits.split_once('.').unwrap_or((digits, ""));
+
+    text.parse::<f64>().is_ok_and(f64::is_finite)
+        && whole.chars().all(|digit| digit.is_ascii_digit())
+        && fraction.chars().all(|digit| digit.is_ascii_digit())
+        && fraction.len() <= places as usize
+}
+
+/// A number as written: the text of a query parameter or form field, or a JSON number's.
+fn number_text(value: &InputValue) -> Option<&str> {
+    value
+        .as_number()
+        .map(|number| number.as_str())
+        .or_else(|| value.as_str())
 }
 
 /// The errors as Laravel's message bag kept them: a field's same message only once, as when `enum` and `in` word it
@@ -306,4 +375,12 @@ fn repeats_another_item(field: &Field<'_>, ignoring_case: bool) -> bool {
         .iter()
         .enumerate()
         .any(|(other, item)| other != index && !item.is_null() && same(item))
+}
+
+struct Refuse;
+
+impl ValidationRule for Refuse {
+    async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
+        Err(field.reject(":attribute"))
+    }
 }

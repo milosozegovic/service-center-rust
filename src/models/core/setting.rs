@@ -1,4 +1,4 @@
-use laravel::model::model;
+use laravel::model::{create, model, update};
 use laravel::time::Timestamp;
 use serde_json::{Map, Value, json};
 
@@ -25,6 +25,13 @@ impl Setting {
         }
 
         Ok(value)
+    }
+
+    pub async fn write(key: &str, value: Value) -> laravel::Result<()> {
+        match Self::find(key.to_owned()).await? {
+            Some(mut setting) => update!(setting { value: value }).await,
+            None => create!(Setting { key: key, value: value }).await.map(|_| ()),
+        }
     }
 }
 

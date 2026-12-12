@@ -168,7 +168,7 @@ Everything above. Both choices went as recommended.
 - **Tests:**
   - `tests/assets.rs` (10) ports `AssetTest` with the new cases;
   - `tests/asset_settings.rs` (9) covers the settings;
-  - the permission table has the 7 tool rows;
+  - the permission table was meant to gain the 7 tool rows. Only its setup did, which went unnoticed until Phase 6 added them ([017](017-phase-6-settings-and-users.md#as-built-2026-12-12));
   - `CustomField` and `lang` have new unit tests.
 
   The 422 bodies of the three forms are compared with the PHP validator's output. It ran from the PHP repository, read-only, against `php_reference` for the template's fields. 95 Rust tests and the 40 Vitest specs pass, and clippy and rustfmt are clean.

@@ -35,4 +35,5 @@ This project rebuilds the PHP version of Service Center (Laravel 13 + Angular, i
 | [014](014-phase-3-clients-and-api-conventions.md) | Phase 3, clients, permissions and the API conventions: the plan | Accepted (built) |
 | [015](015-phase-4-tools-and-custom-fields.md) | Phase 4, tools, tool types and custom fields: the plan | Accepted (built) |
 | [016](016-phase-5-work-orders.md) | Phase 5, work orders, part 1: the plan | Accepted (built) |
+| [017](017-phase-6-settings-and-users.md) | Phase 6, settings and users: the plan | Accepted (built) |
 | [questions](questions.md) | Open questions and suggestions | Open |

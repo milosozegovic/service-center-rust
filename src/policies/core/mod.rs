@@ -1,3 +1,3 @@
 mod settings;
 
-pub use settings::SettingsPolicy;
+pub use settings::{SettingsPolicy, UserPolicy};

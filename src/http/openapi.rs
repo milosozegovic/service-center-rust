@@ -3,9 +3,13 @@ use std::collections::HashMap;
 use utoipa::openapi::OpenApi as Document;
 use utoipa::{Modify, OpenApi, ToResponse};
 
-use crate::http::handlers::core::{current_user, sessions, user_languages, user_passwords};
+use crate::http::handlers::core::{
+    business_profile, current_user, locations, sessions, user_languages, user_passwords, users,
+};
 use crate::http::handlers::crm::{asset_fields, asset_types, assets, clients};
-use crate::http::handlers::work::{assignees, status_changes, summary, work_order_statuses, work_orders};
+use crate::http::handlers::work::{
+    assignees, status_changes, summary, work_order_numbering, work_order_statuses, work_orders,
+};
 
 /// The API as the SPA's generated types know it, with the PHP version's operation ids and schema names (ideas/005).
 #[derive(OpenApi)]
@@ -43,6 +47,20 @@ use crate::http::handlers::work::{assignees, status_changes, summary, work_order
         assignees::index,
         summary::show,
         work_order_statuses::index,
+        work_order_statuses::store,
+        work_order_statuses::update,
+        work_order_statuses::order,
+        work_order_numbering::show,
+        work_order_numbering::update,
+        business_profile::show,
+        business_profile::update,
+        locations::index,
+        locations::store,
+        locations::update,
+        locations::order,
+        users::index,
+        users::store,
+        users::update,
     ),
     components(responses(
         ValidationException,

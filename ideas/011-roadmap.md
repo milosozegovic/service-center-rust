@@ -1,6 +1,6 @@
 # 011: Roadmap: starting, reaching parity, continuing
 
-- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)); Phase 6 is next.
+- **Status:** Accepted ([Q1](questions.md#q1-port-first-change-later), [Q2](questions.md#q2-the-php-repository-after-the-port), [Q7](questions.md#q7-starting-on-a-beta-framework)). Phase 0 done on 2026-12-08 ([As built](#phase-0-as-built-2026-12-08)), Phase 1 on 2026-12-09 ([As built](012-phase-1-the-database.md#as-built-2026-12-09)), Phase 2 on 2026-12-12 ([As built](013-phase-2-sign-in-and-languages.md#as-built-2026-12-12)), Phase 3 on 2026-12-12 ([As built](014-phase-3-clients-and-api-conventions.md#as-built-2026-12-12)), Phase 4 on 2026-12-12 ([As built](015-phase-4-tools-and-custom-fields.md#as-built-2026-12-12)), Phase 5 on 2026-12-12 ([As built](016-phase-5-work-orders.md#as-built-2026-12-12)), Phase 6 on 2026-12-12 ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)); Phase 7 is next.
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md) to [010](010-hosting-and-deployment.md), [questions](questions.md)
 
@@ -202,6 +202,8 @@ The plan: [016](016-phase-5-work-orders.md). **Done on 2026-12-12** ([As built](
 
 ## Phase 6: settings and users
 
+The plan: [017](017-phase-6-settings-and-users.md). **Done on 2026-12-12** ([As built](017-phase-6-settings-and-users.md#as-built-2026-12-12)), with `RepriceItems` brought forward from Phase 7. The `technician` spec, which creates an item and receives stock, counts in Phase 7.
+
 - **PHP sources:**
   - `BusinessProfileController`, `LocationController`, `UserController`, `WorkOrderNumberingController`;
   - the settings parts of the status controller; those of the tool type and field controllers, with `Reorder` and `Archivable`, came in Phase 4 ([015](015-phase-4-tools-and-custom-fields.md));
@@ -215,13 +217,13 @@ The plan: [016](016-phase-5-work-orders.md). **Done on 2026-12-12** ([As built](
 
 - **PHP sources:**
   - `Item*`, `Receipt*`, `Supplier*`, `Unit*` and `StockAdjustment*` controllers, requests and resources;
-  - `Actions/Inventory/*` (the ledger's `RecordStockMovement` came in Phase 5), `Support/Decimal`; `Support/Money` came in Phase 5 ([016](016-phase-5-work-orders.md));
+  - `Actions/Inventory/*` (the ledger's `RecordStockMovement` came in Phase 5, `RepriceItems` in Phase 6), `Support/Decimal`; `Support/Money` came in Phase 5 ([016](016-phase-5-work-orders.md));
   - `Models/Inventory/*`, `Models/Concerns/AddedByName`;
   - `database/seeders/InventoryDemoSeeder.php`, which Phase 1 left out ([012](012-phase-1-the-database.md#as-built-2026-12-09));
   - PHP log 018.
 - **Done when:**
   - the inventory tests pass: the ledger with `insert … on conflict … returning`, counts locking the balance row, repricing, the part number rules;
-  - the `receipt` Playwright spec passes, and the `phone` spec, once every page it opens lists real rows ([013](013-phase-2-sign-in-and-languages.md)).
+  - the `receipt` and `technician` Playwright specs pass, and the `phone` spec, once every page it opens lists real rows ([013](013-phase-2-sign-in-and-languages.md), [017](017-phase-6-settings-and-users.md)).
 
 ## Phase 8: parts and labor on work orders
 

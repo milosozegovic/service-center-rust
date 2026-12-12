@@ -24,6 +24,19 @@ pub enum StatusColor {
     Slate,
 }
 
+impl StatusColor {
+    pub const ALL: [Self; 8] = [
+        Self::Sky,
+        Self::Violet,
+        Self::Amber,
+        Self::Orange,
+        Self::Emerald,
+        Self::Teal,
+        Self::Red,
+        Self::Slate,
+    ];
+}
+
 /// The fixed stages the code understands. A business names its own statuses and maps each to a stage (PHP log 008).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum, ToSchema)]
 #[serde(rename_all = "snake_case")]
