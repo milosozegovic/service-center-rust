@@ -23,6 +23,7 @@ A management system for small service businesses: work orders, clients and their
 - `lang/` holds the server's texts as JSON, compiled in: `sr-Cyrl/` and `en/`, converted from the PHP version's `lang/`, and `sr-Latn/validation.json`. The rest of Latin is derived from Cyrillic when the files load (`ideas/013`).
 - `frontend/` is the Angular 22 app (PrimeNG, Tailwind, Transloco), copied from the PHP version. It talks to the backend only through `/api` (`ideas/005-api-contract-and-frontend.md`).
 - `docker/`, `compose.yaml` and `Makefile` are the local environment (`ideas/004-local-environment.md`).
+- Going live (`ideas/021`): `docker/release/` builds the package, `bin/deploy` installs and updates it on a server, `deploy/` has the systemd unit, Caddy site and sudoers line it needs, `docs/deployment.md` is the guide, and `docker/trial/` is a Debian 12 server to try packages on. The `app:` commands (install, check, backup, restore), `down` and `up` are in `src/console/operations.rs`.
 - `tests/` holds the Rust feature tests:
   - `tests/permissions.rs` is the role-by-endpoint table;
   - `tests/common/` has the check of a response against its description.
@@ -40,6 +41,7 @@ Everything runs in Docker; the host has no Rust. The app is at https://service-c
 - Cargo: `make cargo c="add …"`, `make format` (`cargo fmt` and Prettier), `make lint` (`cargo clippy --all-targets`).
 - Tests: `make test` (Rust and Vitest), `make test-rust c="name filter"`, `make test-js`, `make e2e` (Playwright against the running app).
 - Angular: `make ng c="…"`, `make npm c="…"`.
+- A package: `make release` (from the last commit) or `make release-worktree`, with `ARCH=x86_64` for another processor; `make trial p=release/<package>` starts the trial server with it (`docs/deployment.md`).
 
 ## Conventions
 

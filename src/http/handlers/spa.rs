@@ -13,7 +13,7 @@ use crate::enums::core::Language;
 use crate::http::resources::UserResource;
 use crate::models::User;
 use crate::models::core::Setting;
-use crate::support::lang;
+use crate::support::{lang, release};
 
 /// Signed-out browsers are sent here, so it's a route of its own: a fallback has no URL to redirect to.
 #[laravel::auth::page(login)]
@@ -55,7 +55,7 @@ async fn page_config(spa: &Spa, auth: Auth<User>) -> laravel::Result<Value> {
             "name": app.name,
             "env": app.env.as_str(),
             // the release's, so files the browser keeps (translations) change with it (PHP log 022)
-            "version": "dev",
+            "version": release::version(),
         },
         // the header shows the business's name once it's set (PHP log 017); prices need the VAT setting (PHP log 018)
         "business": {

@@ -1,8 +1,11 @@
 pub mod collation;
 pub mod decimal;
 pub mod fake;
+pub mod host_check;
 pub mod lang;
+pub mod maintenance;
 pub mod money;
+pub mod release;
 pub mod schema;
 pub mod search_text;
 pub mod serbian_latin;

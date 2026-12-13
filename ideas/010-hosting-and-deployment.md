@@ -1,6 +1,6 @@
 # 010: Hosting and deployment of a Rust binary
 
-- **Status:** Proposed. The kind of host is accepted: a small VPS ([Q4](questions.md#q4-production-hosting)). Phase 0 confirmed a static `musl` build ([As built](#as-built-2026-12-08)). The rest is settled in Phase 10.
+- **Status:** Accepted. The kind of host is accepted: a small VPS ([Q4](questions.md#q4-production-hosting)). Phase 0 confirmed a static `musl` build ([As built](#as-built-2026-12-08)), and Phase 10 built the rest ([021](021-phase-10-going-live.md#as-built-2026-12-13)).
 - **Date:** 2026-12-07
 - **Related:** [001](001-the-port.md), [002](002-architecture.md), PHP log 012, 013, 022
 
@@ -122,3 +122,4 @@ Spike S10 ([011](011-roadmap.md#phase-0-as-built-2026-12-08)), on an ARM Mac in 
 
 - **The `musl` build works** with only `musl-tools` and the Rust target added. It runs its commands (`route:list`), and mimalloc keeps musl's slow allocator out of the way. So `musl` is the package's default, as planned.
 - **Still open for Phase 10:** the VPS will probably be `x86_64`. From an ARM Mac that means either an emulated `linux/amd64` build container, which is slower, or a cross toolchain. Both are to measure then.
+- **Phase 10 settled it** ([021](021-phase-10-going-live.md#as-built-2026-12-13)): the package is for the build machine's processor, and `ARCH=x86_64` builds under emulation. The service is a systemd template unit, `service-center@<account>`, restarted through one sudoers line; the backup runs hourly and only at 03:00 business time; and Laravel Rust's lack of a maintenance mode is made up for with a marker file and a middleware.

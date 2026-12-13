@@ -1,0 +1,14 @@
+# One business's site, in /etc/caddy/Caddyfile (docs/deployment.md). Caddy gets and renews the HTTPS certificate,
+# and passes everything to the app on the port in its .env.
+servis.example.com {
+	encode zstd gzip
+
+	# Angular's files have a hash in their names, so browsers keep them for a year
+	@hashed path_regexp -[A-Za-z0-9_-]+\.(js|css|woff2?|ttf|eot|svg)$
+	header @hashed {
+		Cache-Control "public, max-age=31536000, immutable"
+		defer
+	}
+
+	reverse_proxy 127.0.0.1:8001
+}

@@ -1,0 +1,13 @@
+# deploy/Caddyfile for the trial: its domain, and a certificate from Caddy's own CA
+servis.trial.test {
+	tls internal
+	encode zstd gzip
+
+	@hashed path_regexp -[A-Za-z0-9_-]+\.(js|css|woff2?|ttf|eot|svg)$
+	header @hashed {
+		Cache-Control "public, max-age=31536000, immutable"
+		defer
+	}
+
+	reverse_proxy 127.0.0.1:8001
+}

@@ -4660,6 +4660,7 @@ dependencies = [
  "laravel-rust",
  "mimalloc",
  "pdf-extract",
+ "percent-encoding",
  "rand 0.9.5",
  "serde",
  "serde_json",
@@ -4670,6 +4671,7 @@ dependencies = [
  "typst-as-lib",
  "typst-layout",
  "typst-pdf",
+ "url",
  "utoipa",
 ]
 

@@ -8,12 +8,13 @@ use laravel::{Application, model};
 use serde_json::json;
 
 use crate::config::proxies::Proxies;
-use crate::http::middleware::{ensure_user_is_active, security_headers, set_language};
+use crate::http::error_pages;
+use crate::http::middleware::{ensure_user_is_active, security_headers, set_language, while_down};
 use crate::models::User;
 use crate::routes;
 use crate::support::validation;
 
-laravel::db::migrations!(fn migrations = "database/migrations");
+laravel::db::migrations!(pub(crate) fn migrations = "database/migrations");
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -31,8 +32,11 @@ pub fn configure() -> ApplicationBuilder {
                 middleware.trust_proxies(proxies.trusted.iter().map(|proxy| proxy.trim()));
             }
 
-            // first, so error responses get the headers too
-            middleware.remove::<SecurityHeaders>().prepend(security_headers);
+            // first, so error responses get the headers too, and maintenance's 503 right after them
+            middleware
+                .remove::<SecurityHeaders>()
+                .prepend(while_down)
+                .prepend(security_headers);
 
             middleware.web(|web| {
                 web.append(ensure_user_is_active).append(set_language);
@@ -55,6 +59,7 @@ pub fn configure() -> ApplicationBuilder {
 
                 Some((status, Json(json!({ "message": message, "errors": errors }))).into_response())
             });
+            errors.respond(|response, _error, request| error_pages::localize(response, request));
         })
 }
 

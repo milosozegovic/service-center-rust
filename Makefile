@@ -6,7 +6,7 @@ DC := docker compose
 CERT := docker/certs/service-center-rust.localhost.pem
 CERT_KEY := docker/certs/service-center-rust.localhost-key.pem
 
-.PHONY: up down certs sh app cargo npm ng api-diff fresh demo schema-diff import-php-data test test-db test-rust test-js e2e format lint logs
+.PHONY: up down certs sh app cargo npm ng api-diff fresh demo schema-diff import-php-data test test-db test-rust test-js e2e format lint logs release release-worktree trial
 
 up: .env $(CERT)
 	$(DC) up -d --build
@@ -86,3 +86,15 @@ lint:
 
 logs:
 	$(DC) logs -f
+
+# the upload-ready package in release/ (ideas/021, docs/deployment.md): from the last commit, or from the files as they
+# are; ARCH=x86_64 or ARCH=aarch64 for a server with another processor than this machine
+release:
+	docker/release/build.sh
+
+release-worktree:
+	docker/release/build.sh --worktree
+
+# a Debian 12 server with systemd, PostgreSQL 15 and Caddy to try packages on (ideas/021): make trial p=release/<package>
+trial:
+	docker/trial/start.sh $(p)

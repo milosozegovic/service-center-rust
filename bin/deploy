@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Installs or updates Service Center from this unpacked package into a folder on the server (docs/deployment.md).
+#
+#   bin/deploy [--no-backup] <installation folder>
+#
+# A first installation copies the files and creates .env; ./service-center app:install does the rest. An update keeps
+# .env and storage/, replaces everything else, runs the migrations and restarts the service, with the app in
+# maintenance mode and a backup taken first.
+#
+# The service restarts with `sudo systemctl restart service-center@<account>`, or with SERVICE_RESTART when it's set.
+set -euo pipefail
+
+usage() {
+  echo "usage: bin/deploy [--no-backup] <installation folder>" >&2
+  exit 2
+}
+
+backup=1
+target=""
+for argument in "$@"; do
+  case "$argument" in
+    --no-backup) backup=0 ;;
+    -*) usage ;;
+    *)
+      if [[ -n "$target" ]]; then usage; fi
+      target="$argument"
+      ;;
+  esac
+done
+[[ -n "$target" ]] || usage
+
+package="$(cd "$(dirname "$0")/.." && pwd)"
+version="$(cat "$package/VERSION")"
+restart="${SERVICE_RESTART:-sudo systemctl restart service-center@$(id -un)}"
+
+command -v rsync > /dev/null || { echo "rsync is missing; the host needs it (docs/deployment.md#requirements)." >&2; exit 1; }
+
+if [[ ! -f "$target/.env" ]]; then
+  if [[ -d "$target" && -n "$(ls -A "$target")" ]]; then
+    echo "$target isn't empty and has no .env: not an installation to update, and not empty for a new one." >&2
+    exit 1
+  fi
+
+  mkdir -p "$target"
+  rsync -a "$package/" "$target/"
+  cp "$target/.env.production.example" "$target/.env"
+  chmod 600 "$target/.env"
+  target="$(cd "$target" && pwd)"
+
+  echo "Copied Service Center $version into $target."
+  echo "Next:"
+  echo "  1. Fill in $target/.env: APP_URL, DATABASE_URL, SERVER_PORT, PRIMEUI_LICENSE."
+  echo "  2. cd $target && ./service-center app:install"
+  echo "  3. Start the service, add the Caddy site and the cron entry (docs/deployment.md)."
+  exit 0
+fi
+
+target="$(cd "$target" && pwd)"
+current="$(cat "$target/VERSION" 2> /dev/null || echo unknown)"
+cd "$target"
+
+echo "Updating $target from $current to $version."
+
+./service-center down
+
+if [[ "$backup" == 1 ]]; then
+  if ! ./service-center app:backup; then
+    ./service-center up
+    echo "Not updated: the backup failed, and nothing was changed. Fix it, or run again with --no-backup." >&2
+    exit 1
+  fi
+fi
+
+failed() {
+  echo >&2
+  echo "The update stopped, and the app is still in maintenance mode." >&2
+  echo "To go back: ./service-center app:restore with the backup above, then the previous package's bin/deploy" >&2
+  echo "--no-backup (docs/deployment.md#going-back)." >&2
+}
+trap failed ERR
+
+# everything but .env and storage/; files the new version doesn't have go, so none of the old version's stay behind
+rsync -a --delete --exclude=/.env --exclude=/storage/ "$package/" "$target/"
+# folders a new version added to storage/
+rsync -a --ignore-existing "$package/storage/" "$target/storage/"
+
+./service-center migrate --force
+bash -c "$restart"
+./service-center app:check || true
+./service-center up
+
+trap - ERR
+echo "Updated to $version."

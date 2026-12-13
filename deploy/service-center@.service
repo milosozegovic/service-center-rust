@@ -1,0 +1,20 @@
+# One business's app, run as its own account from ~/service-center (docs/deployment.md):
+#   sudo cp service-center@.service /etc/systemd/system/
+#   sudo systemctl enable --now service-center@servis
+[Unit]
+Description=Service Center (%i)
+After=network.target postgresql.service
+
+[Service]
+User=%i
+WorkingDirectory=/home/%i/service-center
+ExecStart=/home/%i/service-center/service-center
+Restart=on-failure
+RestartSec=2
+# longer than the app's own 20 seconds for requests in flight (SERVER_SHUTDOWN_TIMEOUT)
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
